@@ -132,19 +132,26 @@
     .heatmap td.cellule { min-width: 72px; min-height: 60px; }
     .heatmap th { font-size: .62rem; padding: .15rem .25rem; }
   }
-  dialog {
+  #dialogue-confirmation {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+  }
+  #dialogue-confirmation[hidden] { display: none; }
+  .dialogue-interieur {
+    background: #fff;
     border: 1px solid var(--bordure);
     border-radius: 8px;
     padding: 1.25rem 1.5rem;
     max-width: 420px;
   }
-  dialog::backdrop { background: rgba(0,0,0,.35); }
   .meta { font-size: .78rem; color: var(--gris); }
   #zone-impression { display: none; }
   @page { size: A4 landscape; margin: 12mm; }
   @media print {
     body { background: #fff; }
-    header, .no-print, #titre-form, form, .barre-filtres, .ligne-actions, dialog { display: none !important; }
+    header, .no-print, #titre-form, form, .barre-filtres, .ligne-actions, #dialogue-confirmation { display: none !important; }
     main { max-width: none; padding: 0; }
     .carte { border: none; padding: 0; margin-bottom: 8mm; }
     #zone-impression { display: block; }
@@ -318,16 +325,19 @@
     </div>
     <div id="liste-risques"></div>
   </section>
+<p id="message-erreur" role="alert" style="color:#922B21; font-weight:600;" hidden></p>
 <div id="zone-impression" aria-hidden="true"></div>
 </main>
 
-<dialog id="dialogue-confirmation">
-  <p id="texte-confirmation">Supprimer ce risque ? Cette action est irréversible.</p>
-  <div class="actions-form">
-    <button id="btn-confirmer-suppression" class="danger">Supprimer</button>
-    <button id="btn-annuler-suppression">Annuler</button>
+<div id="dialogue-confirmation" role="dialog" aria-modal="true" aria-labelledby="texte-confirmation" hidden>
+  <div class="dialogue-interieur">
+    <p id="texte-confirmation">Supprimer ce risque ? Cette action est irréversible.</p>
+    <div class="actions-form">
+      <button id="btn-confirmer-suppression" class="danger">Supprimer</button>
+      <button id="btn-annuler-suppression">Annuler</button>
+    </div>
   </div>
-</dialog>
+</div>
 
 <script src="js/risk-model.js"></script>
 <script src="js/export-csv.js"></script>
@@ -458,6 +468,14 @@
   }
 
   function risques() { return lireStockage(); }
+
+  function afficherMessageErreur(texte) {
+    var zone = document.getElementById('message-erreur');
+    zone.textContent = texte;
+    zone.hidden = false;
+    window.alert(texte);
+    setTimeout(function () { zone.hidden = true; }, 8000);
+  }
 
   function sauvegarder(risque) {
     var tous = risques();
@@ -789,13 +807,13 @@
 
   document.getElementById('btn-export-csv').addEventListener('click', function () {
     var aExporter = risquesAExporter();
-    if (aExporter.length === 0) { alert('Aucun risque à exporter.'); return; }
+    if (aExporter.length === 0) { afficherMessageErreur('Aucun risque à exporter.'); return; }
     telecharger('registre-risques-' + horodatage() + '.csv', genererCsv(aExporter), 'text/csv;charset=utf-8');
   });
 
   document.getElementById('btn-export-json').addEventListener('click', function () {
     var aExporter = risquesAExporter();
-    if (aExporter.length === 0) { alert('Aucun risque à exporter.'); return; }
+    if (aExporter.length === 0) { afficherMessageErreur('Aucun risque à exporter.'); return; }
     var contenu = JSON.stringify({ exporteLe: new Date().toISOString(), nombre: aExporter.length, risques: aExporter }, null, 2);
     telecharger('registre-risques-' + horodatage() + '.json', contenu, 'application/json;charset=utf-8');
   });
@@ -814,7 +832,7 @@
       try {
         importes = window.RiskImport.parserImportJson(String(lecteur.result));
       } catch (err) {
-        alert('Import impossible : fichier JSON invalide (' + err.message + '). Aucun risque modifié.');
+        afficherMessageErreur('Import impossible : fichier JSON invalide (' + err.message + '). Aucun risque modifié.');
         return;
       }
       var tous = risques();
@@ -878,13 +896,7 @@
       if (r) remplirFormulaire(r);
     } else if (bouton.getAttribute('data-action') === 'supprimer') {
       idEnAttenteDeSuppression = id;
-      if (typeof dialogue.showModal === 'function') {
-        dialogue.showModal();
-      } else {
-        if (window.confirm('Supprimer ce risque ? Cette action est irréversible.')) {
-          supprimer(id);
-        }
-      }
+      dialogue.hidden = false;
     }
   });
 
@@ -893,12 +905,12 @@
       supprimer(idEnAttenteDeSuppression);
       idEnAttenteDeSuppression = null;
     }
-    dialogue.close();
+    dialogue.hidden = true;
   });
 
   btnAnnulerSuppression.addEventListener('click', function () {
     idEnAttenteDeSuppression = null;
-    dialogue.close();
+    dialogue.hidden = true;
   });
 
   document.getElementById('f-probabilite').value = '2';
