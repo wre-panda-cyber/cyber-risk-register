@@ -11,12 +11,26 @@ filtres, tri, et export CSV / JSON.
 > doit s'appuyer sur une méthode reconnue et documentée.
 
 Toutes les données sont stockées dans le `localStorage` du navigateur : **rien n'est envoyé à un
-serveur**. Compatible Safari iPad et Chrome / Safari sur Mac.
+serveur**, aucune URL externe, aucune police distante — l'outil fonctionne **hors ligne**.
+
+## Compatibilité
+
+- **Navigateurs ciblés : Safari 14 et plus (Mac et iPad), Chrome.** Aucune API postérieure à
+  Safari 14 n'est utilisée (test automatisé : aucun `?.`, `??`, `replaceAll`, `structuredClone`,
+  `Object.hasOwn`, `.at(`, classes ES, modules ES, ni élément `<dialog>`).
+- **Testé sur Mac uniquement.** L'iPad n'a **pas** été testé : exécuter `RECETTE_IPAD.md`
+  (procédure complète, résultats à consigner à la main) avant toute utilisation sur iPad.
+- Cibles tactiles ≥ 44 px ; matrice lisible à 768 px de large.
 
 ## Utilisation
 
-Ouvrir `index.html` dans un navigateur (double-clic suffit, aucun serveur requis), ou l'héberger
-en statique (voir ci-dessous).
+- **Mac** : double-clic sur `index.html`, aucun serveur requis.
+- **iPad** : copier le dossier dans iCloud Drive, ouvrir `index.html` via l'app Fichiers
+  (voir `RECETTE_IPAD.md` pour la procédure exacte).
+- **Sauvegarde** : exporter régulièrement en JSON (les données vivent dans le navigateur ;
+  une purge les efface) et réimporter si besoin. Export CSV/PNG et impression A4 paysage
+  également disponibles.
+- Ou héberger en statique (voir ci-dessous).
 
 - **Ajouter** un risque : remplir le formulaire, cliquer sur « Enregistrer ».
 - **Modifier** : bouton « Modifier » sur une ligne (le formulaire se pré-remplit ; « Annuler la
@@ -104,9 +118,9 @@ Aucun backend n'étant nécessaire, GitHub Pages sert simplement les fichiers st
   de navigateur/appareil ne transfère pas le registre (utiliser l'export JSON pour migrer, puis
   l'import). En cas de quota dépassé, un message invite à exporter.
 - Aucune authentification : ne pas y stocker de données sensibles partagées.
-- La vérification sur Safari iPad / Chrome / Safari Mac a été faite par revue de code et tests
-  automatisés de la logique ; aucun test manuel sur matériel Apple n'a été réalisé dans
-  l'environnement de développement.
+- **Testé sur Mac uniquement.** Aucun test sur iPad n'a été réalisé : exécuter `RECETTE_IPAD.md`
+  sur un iPad réel avant utilisation (la compatibilité Safari 14+ est garantie par tests automatisés
+  sur le code, pas sur un appareil).
 
 ## Licence
 

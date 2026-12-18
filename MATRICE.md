@@ -1,5 +1,9 @@
 # Matrice de niveau 4×4 (probabilité × impact)
 
+> **Orientation de référence (unique)** : **lignes = probabilité** (Rare → Quasi certain, de haut
+> en bas), **colonnes = impact** (Négligeable → Critique, de gauche à droite). L'écran, l'impression
+> (A4 paysage) et l'export PNG utilisent tous ce même générateur et cette même orientation.
+
 > ## PROPOSITION À VALIDER PAR WRE (textes affichés dans l'interface)
 >
 > **Légende — phrase d'action par niveau :**
