@@ -52,7 +52,7 @@ il n'est plus utilisé pour déterminer le niveau.
 - (3,4) critique : probable × critique, niveau maximal autorisé à p=3 (règle minimale).
 
 **Ligne 4 — Quasi certain (p=4)** : l'événement surviendra quasiment sûrement.
-- (4,1) élevé : quasi certain × négligeable, on ne descend pas sous « moyen »/« élevé » : un événement quasi certain, même mineur, mérite un traitement (élevé ici car quasi-certaineté + tout impact ≥ négligeable cumulé).
+- (4,1) élevé : quasi certain × négligeable. **Décision documentée (option retenue : conserver « élevé »)** : un événement quasi certain mérite un traitement systématique même si son impact individuel est mineur (ex. une mauvaise pratique présente sur tous les postes). Option écartée : passer à « moyen », qui banaliserait un risque pourtant inéluctable. C'est un **choix de l'outil**, à affiner avec les utilisateurs.
 - (4,2) élevé : quasi certain × limité, traitement systématique.
 - (4,3) critique : quasi certain × important.
 - (4,4) critique : quasi certain × critique, scénario maximal.
