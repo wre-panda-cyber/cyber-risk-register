@@ -39,6 +39,21 @@ test('calculerNiveau : bornes de chaque seuil', () => {
   assert.equal(RiskModel.calculerNiveau(16), 'critique');
 });
 
+test('bornes de chaque seuil de niveau, testées une par une', () => {
+  // faible : 1 à 4
+  assert.equal(RiskModel.calculerNiveau(1), 'faible', 'borne min faible');
+  assert.equal(RiskModel.calculerNiveau(4), 'faible', 'borne max faible');
+  assert.equal(RiskModel.calculerNiveau(5), 'moyen', 'borne min moyen = max faible + 1');
+  // moyen : 5 à 8
+  assert.equal(RiskModel.calculerNiveau(8), 'moyen', 'borne max moyen');
+  assert.equal(RiskModel.calculerNiveau(9), 'élevé', 'borne min élevé = max moyen + 1');
+  // élevé : 9 à 12
+  assert.equal(RiskModel.calculerNiveau(12), 'élevé', 'borne max élevé');
+  assert.equal(RiskModel.calculerNiveau(13), 'critique', 'borne min critique = max élevé + 1');
+  // critique : 13 à 16
+  assert.equal(RiskModel.calculerNiveau(16), 'critique', 'borne max critique');
+});
+
 test('calculerNiveau : couvre tous les scores de 1 à 16 sans trou', () => {
   const attendu = {
     1: 'faible', 2: 'faible', 3: 'faible', 4: 'faible',
