@@ -241,7 +241,7 @@
   <section class="carte" aria-labelledby="titre-heatmap">
     <h2 id="titre-heatmap">Matrice probabilité × impact</h2>
     <div class="lire-matrice">
-      <strong>Comment lire la matrice :</strong> chaque case croise une probabilité (ligne) et un impact (colonne)
+      <strong>Comment lire la matrice :</strong> chaque case croise une probabilité (ligne) et un impact (colonne) — lignes : probabilité, colonnes : impact
       et indique le niveau du risque. Exemple : un risque <em>probable</em> avec un impact <em>important</em>
       se trouve dans la case « élevé » (deux barres ▮▮, fond orange), en haut à droite de la zone claire.
       Cliquez sur une case pour voir les risques qu'elle contient.
@@ -467,38 +467,53 @@
     return 'badge ' + (niveau === 'élevé' ? 'eleve' : niveau);
   }
 
-  function afficherHeatmap(tous) {
-    var conteneur = document.getElementById('heatmap');
-    var filtres = appliquerFiltres(tous);
+  /* Constante unique d'orientation : lignes = probabilité, colonnes = impact (cf. MATRICE.md). */
+  var AXES_MATRICE = { lignes: 'Probabilité', colonnes: 'Impact' };
+  var TITRE_MATRICE = AXES_MATRICE.lignes + ' (ligne) × ' + AXES_MATRICE.colonnes + ' (colonne)';
+
+  /*
+   * Générateur unique de la matrice 4×4 (écran, impression, PNG).
+   * Lignes : probabilité 1→4 de haut en bas. Colonnes : impact 1→4 de gauche à droite.
+   */
+  function genererHeatmapHtml(filtres, tous, options) {
+    options = options || {};
     var comptes = M.compterParCellule(filtres);
-    var html = '<table class="heatmap"><caption>Impact (ligne) × Probabilité (colonne) — cliquez pour filtrer</caption><thead><tr><th></th>';
-    M.PROBABILITES.forEach(function (p) {
-      html += '<th>' + echaper(p.libelle) + ' (' + p.valeur + ')</th>';
+    var cliquable = options.cliquable !== false;
+    var html = '<table class="heatmap"><caption>' + TITRE_MATRICE +
+      (cliquable ? ' — cliquez sur une case pour filtrer' : '') + '</caption><thead><tr><th>' +
+      AXES_MATRICE.lignes + ' \\ ' + AXES_MATRICE.colonnes + '</th>';
+    M.IMPACTS.forEach(function (i) {
+      html += '<th>' + echaper(i.libelle) + '</th>';
     });
     html += '</tr></thead><tbody>';
-    // impact 4 en haut, 1 en bas
-    [4, 3, 2, 1].forEach(function (impact) {
-      html += '<tr><th>' + echaper(M.libelleImpact(impact)) + ' (' + impact + ')</th>';
-      M.PROBABILITES.forEach(function (p) {
-        var compte = comptes[p.valeur - 1][impact - 1];
-        var niveau = M.calculerNiveau(p.valeur, impact);
+    M.PROBABILITES.forEach(function (p) {
+      html += '<tr><th>' + echaper(p.libelle) + '</th>';
+      M.IMPACTS.forEach(function (i) {
+        var compte = comptes[p.valeur - 1][i.valeur - 1];
+        var niveau = M.calculerNiveau(p.valeur, i.valeur);
         var style = M.NIVEAUX_STYLE[niveau];
         var idsCourts = filtres.filter(function (r) {
-          return r.probabilite === p.valeur && r.impact === impact;
+          return r.probabilite === p.valeur && r.impact === i.valeur;
         }).map(function (r) { return r.idCourt || r.id.slice(0, 6); }).join(' ');
-        var sel = etatFiltres.cellule && etatFiltres.cellule.probabilite === p.valeur && etatFiltres.cellule.impact === impact;
+        var sel = cliquable && etatFiltres.cellule && etatFiltres.cellule.probabilite === p.valeur && etatFiltres.cellule.impact === i.valeur;
         html += '<td class="cellule' + (sel ? ' selectionnee' : '') +
           '" style="background:' + style.couleurFond + ';color:' + style.couleurTexte + ';"' +
-          ' data-probabilite="' + p.valeur + '" data-impact="' + impact + '" role="button" tabindex="0"' +
-          ' title="' + compte + ' risque(s) — ' + echaper(M.libelleProbabilite(p.valeur)) + ' / ' + echaper(M.libelleImpact(impact)) + ' — niveau ' + echaper(style.libelle) + '">' +
+          (cliquable ? ' data-probabilite="' + p.valeur + '" data-impact="' + i.valeur + '" role="button" tabindex="0"' : '') +
+          ' title="' + compte + ' risque(s) — ' + echaper(p.libelle) + ' / ' + echaper(i.libelle) + ' — niveau ' + echaper(style.libelle) + '">' +
           '<span class="motif">' + (style.motif || '·') + '</span> ' + compte +
           '<span class="petit">' + echaper(style.libelle) + '</span>' +
-          (idsCourts ? '<span class="ids-courts">' + echaper(idsCourts) + '</span>' : '') +
+          (cliquable && idsCourts ? '<span class="ids-courts">' + echaper(idsCourts) + '</span>' : '') +
           '</td>';
       });
       html += '</tr>';
     });
-    conteneur.innerHTML = html + '</tbody></table>';
+    return html + '</tbody></table>';
+  }
+
+  function afficherHeatmap(tous) {
+    var conteneur = document.getElementById('heatmap');
+    var filtres = appliquerFiltres(tous);
+    conteneur.innerHTML = genererHeatmapHtml(filtres, tous, { cliquable: true });
     var legende = document.getElementById('legende');
     var actions = { 'faible': 'surveiller', 'moyen': 'traiter dans l\'année', 'élevé': 'traiter en priorité', 'critique': 'action immédiate' };
     legende.innerHTML = M.NIVEAUX.map(function (n) {
@@ -511,21 +526,7 @@
   function renderImpression(tous) {
     var zone = document.getElementById('zone-impression');
     var html = '<h1>Registre des risques cyber — matrice et risques prioritaires</h1>';
-    html += '<table class="heatmap"><thead><tr><th>Probabilité \\ Impact</th>';
-    M.IMPACTS.forEach(function (i) { html += '<th>' + echaper(i.libelle) + '</th>'; });
-    html += '</tr></thead><tbody>';
-    [4, 3, 2, 1].forEach(function (impact) {
-      html += '<tr><th>' + echaper(M.libelleImpact(impact)) + '</th>';
-      M.PROBABILITES.forEach(function (p) {
-        var niveau = M.calculerNiveau(p.valeur, impact);
-        var s = M.NIVEAUX_STYLE[niveau];
-        var compte = tous.filter(function (r) { return r.probabilite === p.valeur && r.impact === impact; }).length;
-        html += '<td class="cellule" style="background:' + s.couleurFond + ';color:' + s.couleurTexte + ';">' +
-          (s.motif || '·') + ' ' + compte + ' — ' + echaper(s.libelle) + '</td>';
-      });
-      html += '</tr>';
-    });
-    html += '</tbody></table>';
+    html += genererHeatmapHtml(tous, tous, { cliquable: false });
     html += '<p><strong>Légende :</strong> ' + M.NIVEAUX.map(function (n) {
       var s = M.NIVEAUX_STYLE[n];
       return (s.motif || '·') + ' ' + echaper(s.libelle);
@@ -559,10 +560,11 @@
     M.IMPACTS.forEach(function (i, col) {
       ctx.fillText(i.libelle, marge + col * cote + 4, 22);
     });
-    [4, 3, 2, 1].forEach(function (impact, ligne) {
+    M.PROBABILITES.forEach(function (p, ligne) {
       ctx.fillStyle = '#1c2733';
-      ctx.fillText(M.libelleImpact(impact), 4, marge + ligne * cote + cote / 2);
-      M.PROBABILITES.forEach(function (p, col) {
+      ctx.fillText(p.libelle, 4, marge + ligne * cote + cote / 2);
+      M.IMPACTS.forEach(function (i, col) {
+        var impact = i.valeur;
         var niveau = M.calculerNiveau(p.valeur, impact);
         var s = M.NIVEAUX_STYLE[niveau];
         var x = marge + col * cote, y = marge + ligne * cote;
@@ -579,7 +581,7 @@
     });
     ctx.font = '12px sans-serif';
     ctx.fillStyle = '#5b6b7a';
-    ctx.fillText('Matrice probabilité × impact — niveaux : ' + M.NIVEAUX.map(function (n) { return (M.NIVEAUX_STYLE[n].motif || '·') + ' ' + M.NIVEAUX_STYLE[n].libelle; }).join(' · '), 8, taille + 30);
+    ctx.fillText('Matrice ' + TITRE_MATRICE + ' — niveaux : ' + M.NIVEAUX.map(function (n) { return (M.NIVEAUX_STYLE[n].motif || '·') + ' ' + M.NIVEAUX_STYLE[n].libelle; }).join(' · '), 8, taille + 30);
     canvas.toBlob(function (blob) {
       if (!blob) { alert('Export PNG indisponible dans ce navigateur.'); return; }
       var url = URL.createObjectURL(blob);

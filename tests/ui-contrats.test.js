@@ -46,6 +46,15 @@ test('hors ligne : aucune police/CDN externe, cibles tactiles >= 44 px, grille l
   assert.ok(indexHtml.includes('@media (max-width: 768px)'), 'pas de mise en page 768 px');
 });
 
+test('orientation unique de la matrice : lignes = probabilité, colonnes = impact, un seul générateur', () => {
+  assert.ok(!/Impact \(ligne\)/.test(indexHtml), '"Impact (ligne)" subsiste');
+  assert.ok(!/Probabilité \(colonne\)/.test(indexHtml), '"Probabilité (colonne)" subsiste');
+  assert.ok(indexHtml.includes("lignes: 'Probabilité', colonnes: 'Impact'"), 'constante d\'orientation absente');
+  const generateur = (indexHtml.match(/genererHeatmapHtml\(/g) || []).length;
+  assert.ok(generateur >= 3, 'genererHeatmapHtml doit être utilisé (définition + écran + impression)');
+  assert.ok(indexHtml.includes('afficherHeatmap') && indexHtml.includes('renderImpression'));
+});
+
 test('RECETTE_IPAD.md existe avec des cases résultat vides (rien de pré-coché)', () => {
   const recette = fs.readFileSync(path.join(racine, 'RECETTE_IPAD.md'), 'utf8');
   assert.ok(recette.includes('☐ OK ☐ KO'), 'cases à cocher manquantes');
