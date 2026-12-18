@@ -1,6 +1,21 @@
 # STATUS — état des lieux du dépôt `wre-panda-cyber/cyber-risk-register`
 
-Mise à jour : 2026-12-18, branche `main` (tip `7d0c175`).
+Mise à jour : 2026-12-18 (lot 2, tâches 1-9), branche `main`.
+
+## Lot 2 (tâches 1-9) — tous MERGED
+
+| PR | Tâche |
+|---|---|
+| #23 | 1+2 — orientation unique matrice, générateur unique écran/print/PNG |
+| #24 | 3 — libellés de menus propres |
+| #25 | 4 — mode d'emploi intégré (8 étapes) |
+| #26 | 5 — compat iPad : plus de `<dialog>`, motifs modernes interdits (test), erreurs inline |
+| #27 | 6 — écran Diagnostic + RECETTE_IPAD.md complète (cases vides) |
+| #28 | 7 — avertissement sauvegarde près des exports |
+| #29 | 8 — README/MATRICE (compatibilité, orientation) |
+| #30 | 9 — tests de couverture finale |
+
+Aucun test iPad déclaré comme réussi (voir RECETTE_IPAD.md).
 
 ## Phases fusionnées dans `main`
 
