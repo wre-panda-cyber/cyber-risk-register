@@ -1,0 +1,10 @@
+{
+  "name": "cyber-risk-register",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Registre des risques cyber statique (HTML/CSS/JS vanille, localStorage).",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "license": "MIT"
+}
