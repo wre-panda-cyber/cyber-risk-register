@@ -93,6 +93,26 @@
   .badge.critique { background: var(--critique); }
   .ligne-actions button { margin-right: .35rem; padding: .25rem .6rem; font-size: .82rem; }
   .vide { color: var(--gris); font-style: italic; padding: .75rem 0; }
+  .heatmap { border-collapse: separate; border-spacing: 4px; width: auto; margin: .5rem 0; }
+  .heatmap caption { caption-side: top; font-size: .85rem; color: var(--gris); padding-bottom: .4rem; text-align: left; }
+  .heatmap th { border: none; font-size: .75rem; color: var(--gris); padding: .25rem .5rem; }
+  .heatmap td.cellule {
+    width: 86px; height: 56px;
+    text-align: center;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .heatmap td.cellule .petit { display: block; font-size: .7rem; font-weight: 400; }
+  .heatmap td.cellule.selectionnee { border-color: #1c2733; }
+  .heatmap td.cellule:hover { filter: brightness(1.08); }
+  .heatmap td.cellule.faible { background: var(--faible); }
+  .heatmap td.cellule.moyen { background: var(--moyen); color: #4a3c00; }
+  .heatmap td.cellule.eleve { background: var(--eleve); }
+  .heatmap td.cellule.critique { background: var(--critique); }
   dialog {
     border: 1px solid var(--bordure);
     border-radius: 8px;
@@ -187,6 +207,12 @@
     </form>
   </section>
 
+  <section class="carte" aria-labelledby="titre-heatmap">
+    <h2 id="titre-heatmap">Matrice probabilité × impact</h2>
+    <p class="meta">Cliquez sur une case pour filtrer la liste sur cette combinaison (re-cliquez pour annuler). Le nombre affiché correspond aux risques actuellement filtrés.</p>
+    <div id="heatmap"></div>
+  </section>
+
   <section class="carte" aria-labelledby="titre-liste">
     <h2 id="titre-liste">Risques enregistrés <span id="compteur" class="meta"></span></h2>
     <div class="barre-filtres" style="display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:.9rem; align-items:flex-end;">
@@ -246,7 +272,7 @@
   var btnAnnulerSuppression = document.getElementById('btn-annuler-suppression');
   var idEnAttenteDeSuppression = null;
 
-  var etatFiltres = { niveau: '', statut: '', traitement: '' };
+  var etatFiltres = { niveau: '', statut: '', traitement: '', cellule: null };
   var etatTri = 'dateCreation-desc';
   var ORDRE_NIVEAUX = { critique: 0, 'élevé': 1, moyen: 2, faible: 3 };
 
@@ -290,6 +316,9 @@
       if (etatFiltres.niveau && r.niveau !== etatFiltres.niveau) return false;
       if (etatFiltres.statut && r.statut !== etatFiltres.statut) return false;
       if (etatFiltres.traitement && r.traitement !== etatFiltres.traitement) return false;
+      if (etatFiltres.cellule) {
+        if (r.probabilite !== etatFiltres.cellule.probabilite || r.impact !== etatFiltres.cellule.impact) return false;
+      }
       return true;
     });
   }
@@ -359,10 +388,38 @@
     return 'badge ' + (niveau === 'élevé' ? 'eleve' : niveau);
   }
 
+  function afficherHeatmap(tous) {
+    var conteneur = document.getElementById('heatmap');
+    var filtres = appliquerFiltres(tous);
+    var html = '<table class="heatmap"><caption>Impact (ligne) × Probabilité (colonne) — cliquez pour filtrer</caption><thead><tr><th></th>';
+    M.PROBABILITES.forEach(function (p) {
+      html += '<th>' + echaper(p.libelle) + ' (' + p.valeur + ')</th>';
+    });
+    html += '</tr></thead><tbody>';
+    // impact 4 en haut, 1 en bas
+    [4, 3, 2, 1].forEach(function (impact) {
+      html += '<tr><th>' + echaper(M.libelleImpact(impact)) + ' (' + impact + ')</th>';
+      M.PROBABILITES.forEach(function (p) {
+        var compte = filtres.filter(function (r) {
+          return r.probabilite === p.valeur && r.impact === impact;
+        }).length;
+        var niveau = M.calculerNiveau(p.valeur * impact);
+        var sel = etatFiltres.cellule && etatFiltres.cellule.probabilite === p.valeur && etatFiltres.cellule.impact === impact;
+        html += '<td class="cellule ' + (niveau === 'élevé' ? 'eleve' : niveau) + (sel ? ' selectionnee' : '') +
+          '" data-probabilite="' + p.valeur + '" data-impact="' + impact + '" role="button" tabindex="0"' +
+          ' title="' + compte + ' risque(s) — ' + echaper(M.libelleProbabilite(p.valeur)) + ' / ' + echaper(M.libelleImpact(impact)) + '">' +
+          compte + '<span class="petit">' + echaper(niveau) + '</span></td>';
+      });
+      html += '</tr>';
+    });
+    conteneur.innerHTML = html + '</tbody></table>';
+  }
+
   function afficher() {
     var tous = risques();
     var filtres = appliquerFiltres(tous);
     var tries = appliquerTri(filtres);
+    afficherHeatmap(tous);
     compteur.textContent = '(' + filtres.length + ' / ' + tous.length + ')';
     if (tous.length === 0) {
       liste.innerHTML = '<p class="vide">Aucun risque enregistré pour le moment.</p>';
@@ -492,8 +549,21 @@
     etatTri = e.target.value;
     afficher();
   });
+  document.getElementById('heatmap').addEventListener('click', function (e) {
+    var cellule = e.target.closest('td.cellule');
+    if (!cellule) return;
+    var p = Number(cellule.getAttribute('data-probabilite'));
+    var i = Number(cellule.getAttribute('data-impact'));
+    if (etatFiltres.cellule && etatFiltres.cellule.probabilite === p && etatFiltres.cellule.impact === i) {
+      etatFiltres.cellule = null;
+    } else {
+      etatFiltres.cellule = { probabilite: p, impact: i };
+    }
+    afficher();
+  });
+
   document.getElementById('btn-reinitialiser-filtres').addEventListener('click', function () {
-    etatFiltres = { niveau: '', statut: '', traitement: '' };
+    etatFiltres = { niveau: '', statut: '', traitement: '', cellule: null };
     etatTri = 'dateCreation-desc';
     document.getElementById('filtre-niveau').value = '';
     document.getElementById('filtre-statut').value = '';
