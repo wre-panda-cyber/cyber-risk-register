@@ -61,6 +61,11 @@ en statique (voir ci-dessous).
 
 ## Matrice de niveau 4×4 (probabilité × impact)
 
+> **La matrice ci-dessous est un choix de cet outil, ce n'est pas une norme.** Elle s'inspire
+> des concepts de matrice probabilité × impact d'**EBIOS Risk Manager** et de la norme
+> **ISO/IEC 27005**, sans en reprendre les seuils officiels. Voir [MATRICE.md](MATRICE.md)
+> pour la justification de chaque case.
+
 Le niveau est lu dans une **table explicite** (voir [MATRICE.md](MATRICE.md) pour la justification
 de chaque case). Le score numérique affiché reste le produit probabilité × impact (1 à 16) mais ne
 détermine plus le niveau.
