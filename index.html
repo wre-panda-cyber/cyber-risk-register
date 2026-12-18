@@ -350,7 +350,7 @@
     options.forEach(function (opt) {
       var o = document.createElement('option');
       o.value = opt.valeur !== undefined ? opt.valeur : opt;
-      o.textContent = opt.libelle !== undefined ? opt.libelle + ' (' + opt.valeur + ')' : opt;
+      o.textContent = opt.libelle !== undefined ? opt.libelle : opt;
       select.appendChild(o);
     });
   }
