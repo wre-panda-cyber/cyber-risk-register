@@ -75,4 +75,11 @@ test('RECETTE_IPAD.md existe avec des cases résultat vides (rien de pré-coché
   const recette = fs.readFileSync(path.join(racine, 'RECETTE_IPAD.md'), 'utf8');
   assert.ok(recette.includes('☐ OK ☐ KO'), 'cases à cocher manquantes');
   assert.ok(!/\[x\]|☑/.test(recette), 'case pré-cochée : la recette ne doit rien déclarer comme fait');
+  assert.ok(recette.includes('mode avion') && recette.includes('iCloud'), 'procédure iCloud/mode avion manquante');
+});
+
+test('écran Diagnostic présent avec bouton copier', () => {
+  assert.ok(indexHtml.includes('id="section-diagnostic"'));
+  assert.ok(indexHtml.includes('id="btn-copier-diagnostic"'));
+  assert.ok(indexHtml.includes('navigator.userAgent'));
 });

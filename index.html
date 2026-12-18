@@ -327,6 +327,13 @@
   </section>
 <p id="message-erreur" role="alert" style="color:#922B21; font-weight:600;" hidden></p>
 <div id="zone-impression" aria-hidden="true"></div>
+  <section class="carte no-print" aria-labelledby="titre-diagnostic">
+    <details id="section-diagnostic">
+      <summary><strong>Diagnostic</strong> (à copier en cas de problème, notamment sur iPad)</summary>
+      <pre id="texte-diagnostic" style="background:#f4f6f8; padding:.6rem; border-radius:6px; font-size:.78rem; white-space:pre-wrap;"></pre>
+      <button type="button" id="btn-copier-diagnostic">Copier le diagnostic</button>
+    </details>
+  </section>
 </main>
 
 <div id="dialogue-confirmation" role="dialog" aria-modal="true" aria-labelledby="texte-confirmation" hidden>
@@ -339,7 +346,35 @@
   </div>
 </div>
 
-<script src="js/risk-model.js"></script>
+<script src="js/risk-model.js">
+  function renseignerDiagnostic() {
+    var lignes = [
+      'Diagnostic cyber-risk-register',
+      'Date : ' + new Date().toISOString(),
+      'User-Agent : ' + navigator.userAgent,
+      'localStorage disponible : ' + (function () { try { localStorage.setItem('__test__', '1'); localStorage.removeItem('__test__'); return 'oui'; } catch (e) { return 'non (' + e.name + ')'; } })(),
+      'Blob disponible : ' + (typeof Blob !== 'undefined'),
+      'createObjectURL disponible : ' + (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'),
+      'canvas 2D disponible : ' + (function () { try { return !!document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })(),
+      'FileReader disponible : ' + (typeof FileReader !== 'undefined'),
+      'Risques enregistrés : ' + risques().length,
+    ];
+    document.getElementById('texte-diagnostic').textContent = lignes.join('\n');
+  }
+
+  document.getElementById('btn-copier-diagnostic').addEventListener('click', function () {
+    var texte = document.getElementById('texte-diagnostic').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texte).then(function () {
+        afficherMessageErreur('Diagnostic copié dans le presse-papiers.');
+      }, function () { window.prompt('Copier le diagnostic :', texte); });
+    } else {
+      window.prompt('Copier le diagnostic :', texte);
+    }
+  });
+
+  renseignerDiagnostic();
+</script>
 <script src="js/export-csv.js"></script>
 <script src="js/import-json.js"></script>
 <script>
