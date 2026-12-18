@@ -1,25 +1,42 @@
-# Recette iPad / hors ligne — À EXÉCUTER MANUELLEMENT
+# Recette iPad — À EXÉCUTER MANUELLEMENT (aucun résultat pré-rempli)
 
 > Aucun test iPad n'a été réalisé dans l'environnement de développement.
-> Cette recette doit être exécutée sur un iPad réel (Safari), résultats à consigner à la main.
-> Ne rien cocher ici : remplir la colonne « Résultat » pendant la recette.
+> Exécuter cette procédure sur un iPad réel et consigner chaque résultat à la main.
 
-Appareil : ____________________  iPadOS : __________  Navigateur : Safari ______  Date : __________
+Appareil : ____________________  iPadOS : __________  Safari : __________  Date : __________  Testeur : __________
 
-| # | Étape | Résultat (à remplir) |
+## A. Installation
+
+| # | Étape | Résultat (vide) |
 |---|---|---|
-| 1 | Copier le dossier du dépôt sur l'iPad (app Fichiers / AirDrop). Ouvrir `index.html` par double-appui. L'interface s'affiche sans erreur. | ☐ OK ☐ KO — |
-| 2 | Activer le **mode avion**. Recharger la page : tout fonctionne encore (aucune ressource externe). | ☐ OK ☐ KO — |
-| 3 | Ajouter **3 risques** (ex. fictifs : « Phishing ciblé » p=3/i=4 ; « Mot de passe faible » p=4/i=2 ; « Spam » p=1/i=1). Vérifier que la matrice affiche 1 risque dans chacune des 3 cases concernées. | ☐ OK ☐ KO — |
-| 4 | Cliquer sur la case « probable × critique » : la liste ne montre que « Phishing ciblé » (id court visible dans la case). Re-cliquer pour annuler. | ☐ OK ☐ KO — |
-| 5 | Cliquer sur **« Exporter la matrice en PNG »** : un fichier PNG est téléchargé et lisible. | ☐ OK ☐ KO — |
-| 6 | Cliquer sur **« Imprimer (A4 paysage) »** : l'aperçu montre matrice + légende + risques élevés/critiques, sans boutons ni formulaire. | ☐ OK ☐ KO — |
-| 7 | Recharger la page : les 3 risques sont toujours là (persistance localStorage). | ☐ OK ☐ KO — |
-| 8 | **Exporter en JSON**, supprimer un risque, puis **importer le JSON** : le risque supprimé réapparaît. Essayer d'importer un fichier invalide (ex. un .txt) : message d'erreur clair, aucun crash. | ☐ OK ☐ KO — |
-| 9 | Vérifier la lisibilité à **768 px de large** (grille 4×4 lisible, cibles tactiles faciles à toucher). | ☐ OK ☐ KO — |
-| 10 | Vider les données du site (Réglages Safari) : confirmer que l'avertissement prévient que les données partent avec. | ☐ OK ☐ KO — |
+| A1 | Copier le dossier complet du dépôt dans **iCloud Drive/Outils/cyber-risk-register/**. | ☐ OK ☐ KO — |
+| A2 | Ouvrir **Fichiers > iCloud Drive > Outils > cyber-risk-register > index.html** ; attendre que l'icône nuage disparaisse (fichier téléchargé localement). | ☐ OK ☐ KO — |
+| A3 | Appui long sur `index.html` > **Partager** > noter l'option exacte qui fonctionne (ex. « Ouvrir dans Safari ») selon l'iPadOS. | ☐ OK ☐ KO — option : __________ |
+| A4 | La page s'affiche sans erreur visible ; le bandeau d'avertissement et le mode d'emploi sont présents. | ☐ OK ☐ KO — |
 
-## Bilan de la recette
+## B. Fonctionnement hors ligne (mode avion)
 
-- Testeur : ____________________  Signature : ____________________
-- Anomalies constatées : ______________________________________________
+| # | Étape | Résultat (vide) |
+|---|---|---|
+| B1 | Activer le **mode avion**. Recharger la page : tout fonctionne encore. | ☐ OK ☐ KO — |
+| B2 | Ajouter **3 risques fictifs** (ex. « Phishing ciblé » p=Probable/i=Critique ; « Mot de passe faible » p=Quasi certain/i=Limité ; « Spam » p=Rare/i=Négligeable). | ☐ OK ☐ KO — |
+| B3 | La matrice affiche 1 risque dans chacune des 3 cases ; les id courts sont visibles dans les cases. | ☐ OK ☐ KO — |
+| B4 | Cliquer sur la case « Probable × Critique » : la liste ne montre que « Phishing ciblé ». Re-cliquer pour annuler. | ☐ OK ☐ KO — |
+| B5 | **Exporter la matrice en PNG** : fichier téléchargé et lisible. | ☐ OK ☐ KO — |
+| B6 | **Imprimer / PDF** : l'aperçu A4 paysage montre matrice + légende + risques élevés/critiques, sans boutons. | ☐ OK ☐ KO — |
+| B7 | Fermer Safari, rouvrir `index.html` : les 3 risques sont toujours là. | ☐ OK ☐ KO — |
+| B8 | **Exporter en JSON**, supprimer un risque, **réimporter** le JSON : le risque réapparaît. Importer un fichier invalide (.txt) : message d'erreur clair dans l'interface. | ☐ OK ☐ KO — |
+| B9 | Grille lisible à **768 px** de large ; cases faciles à toucher (≥ 44 px). | ☐ OK ☐ KO — |
+
+## C. Diagnostic
+
+| # | Étape | Résultat (vide) |
+|---|---|---|
+| C1 | Ouvrir la section **Diagnostic**, copier le texte (bouton « Copier le diagnostic »). | ☐ OK ☐ KO — |
+| C2 | Depuis un Mac : Safari > Développement > [iPad] > `index.html` ; noter les erreurs de console. | Erreurs : __________ |
+
+## Bilan
+
+Anomalies constatées : ______________________________________________
+
+Signature : ____________________
