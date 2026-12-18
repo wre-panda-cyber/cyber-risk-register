@@ -1,0 +1,95 @@
+# Registre des risques cyber
+
+Application web **100 % statique** (HTML, CSS et JavaScript vanille — aucun framework, aucun build,
+aucun serveur, aucune dépendance externe) permettant de tenir un registre de risques cyber :
+création, modification, suppression, évaluation probabilité × impact, matrice (heatmap) 4×4,
+filtres, tri, et export CSV / JSON.
+
+> ⚠️ **Avertissement** : cet outil est un simple support de suivi. Il ne constitue **pas** une
+> analyse de risques formelle (au sens EBIOS Risk Manager, ISO/IEC 27005 ou équivalent).
+> Les concepts de matrice probabilité × impact s'en inspirent, mais toute décision de sécurité
+> doit s'appuyer sur une méthode reconnue et documentée.
+
+Toutes les données sont stockées dans le `localStorage` du navigateur : **rien n'est envoyé à un
+serveur**. Compatible Safari iPad et Chrome / Safari sur Mac.
+
+## Utilisation
+
+Ouvrir `index.html` dans un navigateur (double-clic suffit, aucun serveur requis), ou l'héberger
+en statique (voir ci-dessous).
+
+- **Ajouter** un risque : remplir le formulaire, cliquer sur « Enregistrer ».
+- **Modifier** : bouton « Modifier » sur une ligne (le formulaire se pré-remplit ; « Annuler la
+  modification » restaure un formulaire vierge).
+- **Supprimer** : bouton « Supprimer », avec boîte de confirmation.
+- **Filtrer** : par niveau, statut, traitement, ou en cliquant sur une case de la matrice.
+  Les filtres se combinent (ET logique). « Réinitialiser » efface tout.
+- **Trier** : par date, intitulé, score, niveau ou échéance.
+- **Exporter** : CSV (point-virgule, UTF-8 avec BOM pour Excel) ou JSON de l'ensemble du registre.
+
+## Modèle de données (un risque)
+
+| Champ | Description |
+|---|---|
+| `id` | Identifiant unique (UUID généré automatiquement) |
+| `intitule` | Titre du risque (obligatoire) |
+| `description` | Description / scénario |
+| `actif` | Actif concerné |
+| `menace` | Menace identifiée |
+| `vulnerabilite` | Vulnérabilité exploitable |
+| `probabilite` | Entier 1–4 (voir libellés ci-dessous) |
+| `probabiliteLibelle` | Libellé dérivé |
+| `impact` | Entier 1–4 |
+| `impactLibelle` | Libellé dérivé |
+| `score` | `probabilite × impact` (1 à 16), calculé |
+| `niveau` | Niveau calculé à partir du score (voir seuils) |
+| `traitement` | `accepter`, `réduire`, `transférer` ou `éviter` |
+| `responsable` | Personne en charge du traitement |
+| `echeance` | Date d'échéance (AAAA-MM-JJ) |
+| `statut` | `ouvert`, `en cours` ou `clos` |
+| `dateCreation` / `dateModification` | Horodatages ISO 8601 |
+
+Échelles :
+
+- **Probabilité** : 1 = Rare, 2 = Possible, 3 = Probable, 4 = Quasi certain
+- **Impact** : 1 = Négligeable, 2 = Limité, 3 = Important, 4 = Critique
+
+## Seuils de niveau (score = probabilité × impact)
+
+| Score | Niveau |
+|---|---|
+| 1 – 4 | **faible** |
+| 5 – 8 | **moyen** |
+| 9 – 12 | **élevé** |
+| 13 – 16 | **critique** |
+
+## Tests
+
+Les tests unitaires (Node.js intégré, aucune installation) couvrent le calcul du score, les
+bornes de chaque seuil de niveau et la validation du modèle de données :
+
+```bash
+npm test        # ou directement : node --test
+```
+
+## Hébergement sur GitHub Pages
+
+1. Créer un dépôt (ex. `cyber-risk-register`), y pousser ce contenu sur la branche par défaut.
+2. Dans le dépôt : **Settings → Pages → Source** : choisir « Deploy from a branch », branche
+   `main`, dossier `/ (root)`, puis **Save**.
+3. L'application est publiée à l'adresse `https://<utilisateur>.github.io/cyber-risk-register/`.
+
+Aucun backend n'étant nécessaire, GitHub Pages sert simplement les fichiers statiques.
+
+## Limites connues
+
+- Les données vivent dans le `localStorage` du navigateur : vider les données du site ou changer
+  de navigateur/appareil ne transfère pas le registre (utiliser l'export JSON pour migrer).
+- Aucune authentification : ne pas y stocker de données sensibles partagées.
+- La vérification sur Safari iPad / Chrome / Safari Mac a été faite par revue de code et tests
+  automatisés de la logique ; aucun test manuel sur matériel Apple n'a été réalisé dans
+  l'environnement de développement.
+
+## Licence
+
+[MIT](LICENSE)
