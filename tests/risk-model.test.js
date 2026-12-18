@@ -76,6 +76,26 @@ test('règle minimale : « critique » exige une probabilité d\'au moins « pro
   }
 });
 
+test('compterParCellule : la somme des 16 cellules égale le nombre de risques filtrés', () => {
+  const risques = [];
+  for (let p = 1; p <= 4; p += 1) {
+    for (let i = 1; i <= 4; i += 1) {
+      risques.push({ probabilite: p, impact: i });
+    }
+  }
+  risques.push({ probabilite: 2, impact: 2 });
+  const comptes = RiskModel.compterParCellule(risques);
+  const somme = comptes.flat().reduce((a, b) => a + b, 0);
+  assert.equal(somme, risques.length);
+  assert.equal(comptes[1][1], 2); // cellule (p=2, i=2)
+  // sous-ensemble filtré : la somme suit la liste filtrée
+  const filtres = risques.filter((r) => r.impact === 4);
+  const comptesFiltres = RiskModel.compterParCellule(filtres);
+  assert.equal(comptesFiltres.flat().reduce((a, b) => a + b, 0), filtres.length);
+  assert.equal(comptesFiltres[0][3], 1);
+  assert.equal(comptesFiltres[3][3], 1);
+});
+
 test('la table MATRICE_NIVEAUX est bien 4×4 et ne contient que des niveaux valides', () => {
   assert.equal(RiskModel.MATRICE_NIVEAUX.length, 4);
   RiskModel.MATRICE_NIVEAUX.forEach((ligne) => {
