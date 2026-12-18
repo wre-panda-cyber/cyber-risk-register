@@ -167,6 +167,7 @@
   <p class="avertissement">
     ⚠️ Cet outil est un simple support de suivi. Il ne constitue <strong>pas</strong> une analyse de risques formelle
     (type EBIOS Risk Manager ou ISO/IEC 27005). Les données restent dans votre navigateur (localStorage) et ne sont jamais envoyées à un serveur.
+    ⚠️ Vider les données du site (ou changer de navigateur) <strong>efface le registre</strong> : exportez régulièrement en JSON.
   </p>
 </header>
 <main>
@@ -316,6 +317,7 @@
 
 <script src="js/risk-model.js"></script>
 <script src="js/export-csv.js"></script>
+<script src="js/import-json.js"></script>
 <script>
 (function () {
   'use strict';
@@ -794,12 +796,9 @@
     lecteur.onload = function () {
       var importes;
       try {
-        var parse = JSON.parse(String(lecteur.result));
-        var liste = Array.isArray(parse) ? parse : parse.risques;
-        if (!Array.isArray(liste)) throw new Error('format inattendu');
-        importes = liste.map(function (x) { return M.normaliserRisque(x); });
+        importes = window.RiskImport.parserImportJson(String(lecteur.result));
       } catch (err) {
-        alert('Import impossible : fichier JSON invalide (' + err.message + ').');
+        alert('Import impossible : fichier JSON invalide (' + err.message + '). Aucun risque modifié.');
         return;
       }
       var tous = risques();
