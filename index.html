@@ -169,6 +169,20 @@
     (type EBIOS Risk Manager ou ISO/IEC 27005). Les données restent dans votre navigateur (localStorage) et ne sont jamais envoyées à un serveur.
     ⚠️ Vider les données du site (ou changer de navigateur) <strong>efface le registre</strong> : exportez régulièrement en JSON.
   </p>
+  <details id="mode-emploi">
+    <summary><strong>Mode d'emploi</strong> (8 étapes)</summary>
+    <ol>
+      <li>Remplissez le formulaire « Ajouter / modifier un risque » : intitulé obligatoire, description, actif, menace, vulnérabilité.</li>
+      <li>Choisissez la <strong>probabilité</strong> : Rare, Possible, Probable, Quasi certain.</li>
+      <li>Choisissez l'<strong>impact</strong> : Négligeable, Limité, Important, Critique.</li>
+      <li>Le <strong>score</strong> (probabilité × impact) et le <strong>niveau</strong> se calculent seuls et s'affichent dans le formulaire.</li>
+      <li>Indiquez le <strong>traitement</strong> (Accepter, Réduire, Transférer, Éviter), le responsable, l'échéance et le statut (Ouvert, En cours, Clos).</li>
+      <li>Cliquez sur <strong>Enregistrer</strong>. Le risque apparaît dans la liste et dans la matrice.</li>
+      <li>La <strong>matrice</strong> se lit en croisant une probabilité (ligne) et un impact (colonne) ; cliquez sur une case pour voir ses risques. La légende sous la matrice donne la conduite à tenir par niveau.</li>
+      <li><strong>Sauvegardez</strong> : exportez régulièrement en JSON (bouton « Exporter en JSON ») et réimportez si besoin. L'outil fonctionne hors ligne, sur Mac et iPad, sans aucune connexion.</li>
+    </ol>
+    <p><strong>Échelles :</strong> probabilité — Rare, Possible, Probable, Quasi certain ; impact — Négligeable, Limité, Important, Critique.</p>
+  </details>
 </header>
 <main>
   <section class="carte" aria-labelledby="titre-form">

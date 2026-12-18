@@ -46,6 +46,16 @@ test('hors ligne : aucune police/CDN externe, cibles tactiles >= 44 px, grille l
   assert.ok(indexHtml.includes('@media (max-width: 768px)'), 'pas de mise en page 768 px');
 });
 
+test('mode d\'emploi intégré : section repliable présente, chaque échelle listée', () => {
+  const m = indexHtml.match(/<details id="mode-emploi">([\s\S]*?)<\/details>/);
+  assert.ok(m, 'section mode d\'emploi absente');
+  const texte = m[1];
+  ['Rare', 'Possible', 'Probable', 'Quasi certain', 'Négligeable', 'Limité', 'Important', 'Critique'].forEach((e) => {
+    assert.ok(texte.includes(e), 'échelle manquante dans le mode d\'emploi : ' + e);
+  });
+  assert.ok((texte.match(/<li>/g) || []).length >= 8, 'moins de 8 étapes');
+});
+
 test('libellés de menus propres : aucun "Libellé (valeur)" technique dans les options', () => {
   assert.ok(!/opt\.libelle \+ ' \('/.test(indexHtml), 'un menu affiche encore la valeur entre parenthèses');
   const js = fs.readdirSync(path.join(racine, 'js')).map((f) => fs.readFileSync(path.join(racine, 'js', f), 'utf8')).join('\n');
