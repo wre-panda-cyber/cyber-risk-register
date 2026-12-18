@@ -432,7 +432,7 @@
         var compte = filtres.filter(function (r) {
           return r.probabilite === p.valeur && r.impact === impact;
         }).length;
-        var niveau = M.calculerNiveau(p.valeur * impact);
+        var niveau = M.calculerNiveau(p.valeur, impact);
         var sel = etatFiltres.cellule && etatFiltres.cellule.probabilite === p.valeur && etatFiltres.cellule.impact === impact;
         html += '<td class="cellule ' + (niveau === 'élevé' ? 'eleve' : niveau) + (sel ? ' selectionnee' : '') +
           '" data-probabilite="' + p.valeur + '" data-impact="' + impact + '" role="button" tabindex="0"' +
@@ -540,7 +540,7 @@
     var i = Number(document.getElementById('f-impact').value);
     if (M.estEntierDans(p, 1, 4) && M.estEntierDans(i, 1, 4)) {
       var score = M.calculerScore(p, i);
-      var niveau = M.calculerNiveau(score);
+      var niveau = M.calculerNiveau(p, i);
       apercuScore.innerHTML = score + ' — <span class="' + classeNiveau(niveau) + '">' + niveau + '</span>';
     } else {
       apercuScore.textContent = '—';
