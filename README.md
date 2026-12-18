@@ -59,14 +59,21 @@ en statique (voir ci-dessous).
 - **Probabilité** : 1 = Rare, 2 = Possible, 3 = Probable, 4 = Quasi certain
 - **Impact** : 1 = Négligeable, 2 = Limité, 3 = Important, 4 = Critique
 
-## Seuils de niveau (score = probabilité × impact)
+## Matrice de niveau 4×4 (probabilité × impact)
 
-| Score | Niveau |
-|---|---|
-| 1 – 4 | **faible** |
-| 5 – 8 | **moyen** |
-| 9 – 12 | **élevé** |
-| 13 – 16 | **critique** |
+Le niveau est lu dans une **table explicite** (voir [MATRICE.md](MATRICE.md) pour la justification
+de chaque case). Le score numérique affiché reste le produit probabilité × impact (1 à 16) mais ne
+détermine plus le niveau.
+
+| Probabilité \ Impact | 1 Négligeable | 2 Limité | 3 Important | 4 Critique |
+|---|---|---|---|---|
+| 1 Rare | faible | faible | moyen | élevé |
+| 2 Possible | faible | moyen | moyen | élevé |
+| 3 Probable | moyen | moyen | élevé | critique |
+| 4 Quasi certain | élevé | élevé | critique | critique |
+
+Règles minimales : impact « critique » ⇒ niveau au moins « élevé » ; niveau « critique » ⇒
+probabilité au moins « probable » (3).
 
 ## Tests
 

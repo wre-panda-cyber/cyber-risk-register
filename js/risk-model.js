@@ -36,17 +36,16 @@
   const NIVEAUX = ['faible', 'moyen', 'élevé', 'critique'];
 
   /*
-   * Seuils de niveau à partir du score (probabilité × impact, 1 à 16) :
-   *   - faible    : score 1 à 4
-   *   - moyen     : score 5 à 8
-   *   - élevé     : score 9 à 12
-   *   - critique  : score 13 à 16
+   * Table explicite 4×4 : niveau = MATRICE_NIVEAUX[probabilité - 1][impact - 1].
+   * Lignes = probabilité (1 rare → 4 quasi certain), colonnes = impact (1 négligeable → 4 critique).
+   * Justification case par case dans MATRICE.md. Le score numérique (produit) reste affiché
+   * mais ne sert plus à déterminer le niveau.
    */
-  const SEUILS = [
-    { niveau: 'faible', min: 1, max: 4 },
-    { niveau: 'moyen', min: 5, max: 8 },
-    { niveau: 'élevé', min: 9, max: 12 },
-    { niveau: 'critique', min: 13, max: 16 },
+  const MATRICE_NIVEAUX = [
+    ['faible', 'faible', 'moyen', 'élevé'],     // probabilité 1 — rare
+    ['faible', 'moyen', 'moyen', 'élevé'],      // probabilité 2 — possible
+    ['moyen', 'moyen', 'élevé', 'critique'],    // probabilité 3 — probable
+    ['élevé', 'élevé', 'critique', 'critique'], // probabilité 4 — quasi certain
   ];
 
   function estEntierDans(valeur, min, max) {
@@ -73,16 +72,14 @@
     return probabilite * impact;
   }
 
-  function calculerNiveau(score) {
-    if (!estEntierDans(score, 1, 16)) {
-      throw new RangeError('Le score doit être un entier entre 1 et 16.');
+  function calculerNiveau(probabilite, impact) {
+    if (!estEntierDans(probabilite, 1, 4)) {
+      throw new RangeError('La probabilité doit être un entier entre 1 et 4.');
     }
-    const seuil = SEUILS.find((s) => score >= s.min && score <= s.max);
-    return seuil ? seuil.niveau : 'critique';
-  }
-
-  function calculerNiveauPour(probabilite, impact) {
-    return calculerNiveau(calculerScore(probabilite, impact));
+    if (!estEntierDans(impact, 1, 4)) {
+      throw new RangeError("L'impact doit être un entier entre 1 et 4.");
+    }
+    return MATRICE_NIVEAUX[probabilite - 1][impact - 1];
   }
 
   function genererId() {
@@ -111,7 +108,7 @@
     const probabilite = Number(brut.probabilite);
     const impact = Number(brut.impact);
     const score = calculerScore(probabilite, impact);
-    const niveau = calculerNiveau(score);
+    const niveau = calculerNiveau(probabilite, impact);
 
     const traitement = texte(brut.traitement).toLowerCase();
     if (!TRAITEMENTS.includes(traitement)) {
@@ -155,13 +152,12 @@
     TRAITEMENTS,
     STATUTS,
     NIVEAUX,
-    SEUILS,
+    MATRICE_NIVEAUX,
     estEntierDans,
     libelleProbabilite,
     libelleImpact,
     calculerScore,
     calculerNiveau,
-    calculerNiveauPour,
     normaliserRisque,
     creerRisque,
     genererId,
