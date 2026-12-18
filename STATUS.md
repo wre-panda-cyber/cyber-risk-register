@@ -1,42 +1,36 @@
 # STATUS — état des lieux du dépôt `wre-panda-cyber/cyber-risk-register`
 
-Date de l'état des lieux : 2026-12-18. Branche de référence : `main` (tip `d0bcc0a`).
+Mise à jour : 2026-12-18, branche `main` (tip `7d0c175`).
 
-## 1. Phases réellement dans `main`
+## Phases fusionnées dans `main`
 
-| Phase | Contenu | Commit(s) dans `main` |
+| Phase/étape | PR | État |
 |---|---|---|
-| Initial | `.gitignore` + README distant | `6a20cca`, `0bdbf67`, merge `d0bcc0a` |
-| 1 | Modèle de données + calcul score/niveau + tests | `432f57a`, merge `b82a959`, fix `9ebbf37` |
-| 2 | CRUD + confirmation + localStorage | `19052ae`, merge `2afeb8c` |
-| 3 | Filtres combinables + tri | `44f9038`, merge `d994f6e` |
-| 4 | Heatmap 4×4 cliquable | `53c643c`, merge `1dd8a4b` |
-| 5 | Export CSV/JSON + README + LICENSE | `8377212`, merge `8f2652e` |
-| 6 | Corrections/améliorations (passe de revue) | **NON** — uniquement en PR #6 |
+| 1 — Modèle + score/niveau + tests | (contenu via merges d'origine ; PR #1 fermée comme doublon) | dans `main` |
+| 2 — CRUD + localStorage | (PR #2 fermée comme doublon) | dans `main` |
+| 3 — Filtres + tri | (PR #3 fermée comme doublon) | dans `main` |
+| 4 — Heatmap 4×4 | (PR #4 fermée comme doublon) | dans `main` |
+| 5 — Export CSV/JSON + README + LICENSE | #5 | MERGED |
+| 6 — Corrections/améliorations | #6 | MERGED |
+| Étape 1 — STATUS.md initial | #7 | MERGED |
+| Étape 3 — tests bornes de seuils | #8 | MERGED |
+| Étape 1 (lot 2) — matrice 4×4 explicite + MATRICE.md | #9 | MERGED |
+| Étape 2 — tests 16 cases matrice + règles minimales | #10 | MERGED |
+| Étape 3 — BOM UTF-8 CSV + tests | #11 | MERGED |
+| Étape 4 — test somme heatmap | #12 | MERGED |
+| Étape 5 — CI GitHub Actions | #13 | MERGED |
 
-## 2. PR ouvertes (6 au moment de l'état des lieux)
+## PR ouvertes
 
-| PR | Branche head | Contenu | Tests sur la tête de PR |
-|---|---|---|---|
-| #1 | `vibe/phase1-model-tests-pr-ee72b8` | phase 1 (contenu déjà dans `main`) | ❌ (vieux script `node --test tests/`) |
-| #2 | `vibe/phase2-crud-stockage-pr-ee72b8` | phase 2 (contenu déjà dans `main`) | ❌ (idem) |
-| #3 | `vibe/phase3-filtres-tri-pr-ee72b8` | phase 3 | ✅ 11/11 |
-| #4 | `vibe/phase4-heatmap-pr-ee72b8` | phase 4 | ✅ 11/11 |
-| #5 | `vibe/phase5-export-docs-pr-ee72b8` | phase 5 | ✅ 11/11 |
-| #6 | `vibe/phase6-ameliorations-ee72b8` | phase 6 (nouveau contenu) | ✅ 11/11 |
+**Aucune.** (PR #1–#4 fermées comme doublons, listées ici avant fermeture, avec commentaire.)
 
-## 3. Commits de `main` présents dans aucune PR
+## Commits de `main` présents dans aucune PR
 
-**Aucun.** `git log main --not <têtes des 6 PR>` est vide : la PR #6 étant basée sur le tip
-de `main` (`d0bcc0a`), tous les commits de `main` y sont atteignables.
+**Aucun** : il n'y a plus de PR ouverte, et chaque phase a été livrée par PR fusionnée
+ou intégrée via les merges d'origine documentés ci-dessus.
 
-## 4. Avertissement requis
+## Vérifications
 
-L'avertissement « ne constitue pas une analyse de risques formelle » est présent et visible dans
-`index.html` (bandeau d'avertissement en haut de page, classe `.avertissement`).
-
-## 5. Actions prévues (étape 2)
-
-- Fusionner les PR dont la tête passe les tests : #3, #4, #5, #6 (puis les nouvelles PR d'étapes).
-- Fermer comme doublons (contenu déjà intégré dans `main`, historique conservé) : #1, #2.
-- Aucun push direct sur `main`, aucune suppression de branche ou de fichier.
+- `npm test` sur `main` : 18/18 OK (modèle, matrice 4×4, BOM CSV, heatmap).
+- Avertissement « ne constitue pas une analyse de risques formelle » : visible dans `index.html` (bandeau d'en-tête).
+- CI : `.github/workflows/tests.yml` exécute `npm test` à chaque PR sur `main`.
