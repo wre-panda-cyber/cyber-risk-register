@@ -140,6 +140,17 @@
   }
   dialog::backdrop { background: rgba(0,0,0,.35); }
   .meta { font-size: .78rem; color: var(--gris); }
+  #zone-impression { display: none; }
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    body { background: #fff; }
+    header, .no-print, #titre-form, form, .barre-filtres, .ligne-actions, dialog { display: none !important; }
+    main { max-width: none; padding: 0; }
+    .carte { border: none; padding: 0; margin-bottom: 8mm; }
+    #zone-impression { display: block; }
+    .heatmap td.cellule { min-width: 0; min-height: 0; width: 34mm; height: 16mm; }
+    table { font-size: 9pt; }
+  }
   @media (max-width: 640px) {
     main { padding: .75rem .75rem 2rem; }
     table, thead, tbody, tr, td { display: block; }
@@ -251,6 +262,8 @@
     <div style="display:flex; gap:.5rem; margin-bottom:.9rem; flex-wrap:wrap; align-items:center;">
       <button type="button" id="btn-export-csv">Exporter en CSV</button>
       <button type="button" id="btn-export-json">Exporter en JSON</button>
+      <button type="button" id="btn-export-png">Exporter la matrice en PNG</button>
+      <button type="button" id="btn-imprimer" class="no-print">Imprimer (A4 paysage)</button>
       <button type="button" id="btn-import-json">Importer un JSON</button>
       <input type="file" id="fichier-import" accept="application/json,.json" hidden>
       <label style="font-size:.85rem; color:var(--gris); display:flex; align-items:center; gap:.3rem;">
@@ -290,6 +303,7 @@
     </div>
     <div id="liste-risques"></div>
   </section>
+<div id="zone-impression" aria-hidden="true"></div>
 </main>
 
 <dialog id="dialogue-confirmation">
@@ -492,11 +506,100 @@
     }).join('');
   }
 
+  function renderImpression(tous) {
+    var zone = document.getElementById('zone-impression');
+    var html = '<h1>Registre des risques cyber — matrice et risques prioritaires</h1>';
+    html += '<table class="heatmap"><thead><tr><th>Probabilité \\ Impact</th>';
+    M.IMPACTS.forEach(function (i) { html += '<th>' + echaper(i.libelle) + '</th>'; });
+    html += '</tr></thead><tbody>';
+    [4, 3, 2, 1].forEach(function (impact) {
+      html += '<tr><th>' + echaper(M.libelleImpact(impact)) + '</th>';
+      M.PROBABILITES.forEach(function (p) {
+        var niveau = M.calculerNiveau(p.valeur, impact);
+        var s = M.NIVEAUX_STYLE[niveau];
+        var compte = tous.filter(function (r) { return r.probabilite === p.valeur && r.impact === impact; }).length;
+        html += '<td class="cellule" style="background:' + s.couleurFond + ';color:' + s.couleurTexte + ';">' +
+          (s.motif || '·') + ' ' + compte + ' — ' + echaper(s.libelle) + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    html += '<p><strong>Légende :</strong> ' + M.NIVEAUX.map(function (n) {
+      var s = M.NIVEAUX_STYLE[n];
+      return (s.motif || '·') + ' ' + echaper(s.libelle);
+    }).join(' · ') + '</p>';
+    var urgents = tous.filter(function (r) { return r.niveau === 'critique' || r.niveau === 'élevé'; });
+    html += '<h2>Risques élevés et critiques (' + urgents.length + ')</h2>';
+    if (urgents.length === 0) {
+      html += '<p>Aucun.</p>';
+    } else {
+      html += '<table><thead><tr><th>Intitulé</th><th>Niveau</th><th>Score</th><th>Statut</th><th>Responsable</th><th>Échéance</th></tr></thead><tbody>';
+      urgents.forEach(function (r) {
+        html += '<tr><td>' + echaper(r.intitule) + '</td><td>' + echaper(r.niveau) + '</td><td>' + r.score + '</td><td>' + echaper(r.statut) + '</td><td>' + echaper(r.responsable || '—') + '</td><td>' + echaper(r.echeance || '—') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    zone.innerHTML = html;
+  }
+
+  function exporterMatricePng() {
+    var tous = risques();
+    var comptes = M.compterParCellule(tous);
+    var taille = 720;
+    var canvas = document.createElement('canvas');
+    canvas.width = taille; canvas.height = taille + 90;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    var marge = 90, cote = (taille - marge) / 4;
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillStyle = '#1c2733';
+    M.IMPACTS.forEach(function (i, col) {
+      ctx.fillText(i.libelle, marge + col * cote + 4, 22);
+    });
+    [4, 3, 2, 1].forEach(function (impact, ligne) {
+      ctx.fillStyle = '#1c2733';
+      ctx.fillText(M.libelleImpact(impact), 4, marge + ligne * cote + cote / 2);
+      M.PROBABILITES.forEach(function (p, col) {
+        var niveau = M.calculerNiveau(p.valeur, impact);
+        var s = M.NIVEAUX_STYLE[niveau];
+        var x = marge + col * cote, y = marge + ligne * cote;
+        ctx.fillStyle = s.couleurFond;
+        ctx.fillRect(x + 2, y + 2, cote - 4, cote - 4);
+        ctx.strokeStyle = '#9aa5b1';
+        ctx.strokeRect(x + 2, y + 2, cote - 4, cote - 4);
+        ctx.fillStyle = s.couleurTexte;
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText((s.motif || '·') + ' ' + comptes[p.valeur - 1][impact - 1], x + 8, y + cote / 2 - 6);
+        ctx.font = '14px sans-serif';
+        ctx.fillText(s.libelle, x + 8, y + cote / 2 + 16);
+      });
+    });
+    ctx.font = '12px sans-serif';
+    ctx.fillStyle = '#5b6b7a';
+    ctx.fillText('Matrice probabilité × impact — niveaux : ' + M.NIVEAUX.map(function (n) { return (M.NIVEAUX_STYLE[n].motif || '·') + ' ' + M.NIVEAUX_STYLE[n].libelle; }).join(' · '), 8, taille + 30);
+    canvas.toBlob(function (blob) {
+      if (!blob) { alert('Export PNG indisponible dans ce navigateur.'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'matrice-risques-' + horodatage() + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }, 'image/png');
+  }
+
+  document.getElementById('btn-export-png').addEventListener('click', exporterMatricePng);
+  document.getElementById('btn-imprimer').addEventListener('click', function () { window.print(); });
+
   function afficher() {
     var tous = risques();
     var filtres = appliquerFiltres(tous);
     var tries = appliquerTri(filtres);
     afficherHeatmap(tous);
+    renderImpression(tous);
     compteur.textContent = '(' + filtres.length + ' / ' + tous.length + ')';
     if (tous.length === 0) {
       liste.innerHTML = '<p class="vide">Aucun risque enregistré pour le moment.</p>';
