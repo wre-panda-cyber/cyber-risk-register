@@ -93,6 +93,22 @@
   .badge.critique { background: var(--critique); }
   .ligne-actions button { margin-right: .35rem; padding: .25rem .6rem; font-size: .82rem; }
   .vide { color: var(--gris); font-style: italic; padding: .75rem 0; }
+  .lire-matrice {
+    background: #eef4fd;
+    border: 1px solid #c9d9f2;
+    border-radius: 6px;
+    padding: .6rem .9rem;
+    font-size: .88rem;
+    margin-bottom: .6rem;
+  }
+  .legende { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: .7rem; font-size: .85rem; }
+  .legende .item { display: flex; align-items: center; gap: .4rem; }
+  .legende .pastille {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.6rem; height: 1.6rem; border-radius: 6px; font-weight: 700; font-size: .8rem;
+  }
+  .echelles { margin-top: .7rem; font-size: .85rem; color: var(--gris); }
+  .echelles-corps { margin-top: .4rem; }
   .heatmap { border-collapse: separate; border-spacing: 4px; width: auto; margin: .5rem 0; }
   .heatmap caption { caption-side: top; font-size: .85rem; color: var(--gris); padding-bottom: .4rem; text-align: left; }
   .heatmap th { border: none; font-size: .75rem; color: var(--gris); padding: .25rem .5rem; }
@@ -212,8 +228,22 @@
 
   <section class="carte" aria-labelledby="titre-heatmap">
     <h2 id="titre-heatmap">Matrice probabilité × impact</h2>
+    <div class="lire-matrice">
+      <strong>Comment lire la matrice :</strong> chaque case croise une probabilité (ligne) et un impact (colonne)
+      et indique le niveau du risque. Exemple : un risque <em>probable</em> avec un impact <em>important</em>
+      se trouve dans la case « élevé » (deux barres ▮▮, fond orange), en haut à droite de la zone claire.
+      Cliquez sur une case pour voir les risques qu'elle contient.
+    </div>
     <p class="meta">Cliquez sur une case pour filtrer la liste sur cette combinaison (re-cliquez pour annuler). Le nombre affiché correspond aux risques actuellement filtrés.</p>
     <div id="heatmap"></div>
+    <div id="legende" class="legende"></div>
+    <details class="echelles">
+      <summary>Échelles en langage courant (exemples proposés — à valider)</summary>
+      <div class="echelles-corps">
+        <p><strong>Probabilité</strong> — Rare : « peut arriver une fois tous les 10 ans » · Possible : « peut arriver dans l'année » · Probable : « arrivera probablement cette année » · Quasi certain : « arrivera, c'est quasi sûr ».</p>
+        <p><strong>Impact</strong> — Négligeable : « quelques minutes de gêne » · Limité : « un service ralenti moins d'une journée » · Important : « un service indisponible 1 à 24 h » · Critique : « arrêt de l'activité plus de 24 heures ».</p>
+      </div>
+    </details>
   </section>
 
   <section class="carte" aria-labelledby="titre-liste">
@@ -453,6 +483,13 @@
       html += '</tr>';
     });
     conteneur.innerHTML = html + '</tbody></table>';
+    var legende = document.getElementById('legende');
+    var actions = { 'faible': 'surveiller', 'moyen': 'traiter dans l\'année', 'élevé': 'traiter en priorité', 'critique': 'action immédiate' };
+    legende.innerHTML = M.NIVEAUX.map(function (n) {
+      var s = M.NIVEAUX_STYLE[n];
+      return '<span class="item"><span class="pastille" style="background:' + s.couleurFond + ';color:' + s.couleurTexte + ';">' + (s.motif || '·') + '</span>' +
+        '<strong>' + echaper(s.libelle) + '</strong>&nbsp;: ' + echaper(actions[n]) + '</span>';
+    }).join('');
   }
 
   function afficher() {

@@ -1,5 +1,19 @@
 # Matrice de niveau 4×4 (probabilité × impact)
 
+> ## PROPOSITION À VALIDER PAR WRE (textes affichés dans l'interface)
+>
+> **Légende — phrase d'action par niveau :**
+> - faible : « surveiller »
+> - moyen : « traiter dans l'année »
+> - élevé : « traiter en priorité »
+> - critique : « action immédiate »
+>
+> **Exemples de langage courant pour les échelles :**
+> - Probabilité — Rare : « peut arriver une fois tous les 10 ans » ; Possible : « peut arriver dans l'année » ; Probable : « arrivera probablement cette année » ; Quasi certain : « arrivera, c'est quasi sûr ».
+> - Impact — Négligeable : « quelques minutes de gêne » ; Limité : « un service ralenti moins d'une journée » ; Important : « un service indisponible 1 à 24 h » ; Critique : « arrêt de l'activité plus de 24 heures ».
+>
+> **Exemple de l'encadré « Comment lire la matrice » :** « un risque probable et d'impact important se trouve en haut à droite de la zone orange ».
+
 Le niveau d'un risque est lu directement dans la table ci-dessous
 (`MATRICE_NIVEAUX[probabilité-1][impact-1]` dans `js/risk-model.js`).
 Le **score numérique affiché reste le produit probabilité × impact** (1 à 16) ;
