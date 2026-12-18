@@ -40,6 +40,42 @@ test('calculerNiveau : rejette les coordonnées hors de 1..4', () => {
   assert.throws(() => RiskModel.calculerNiveau(2), RangeError);
 });
 
+test('matrice 4×4 : un test par case (16 cases)', () => {
+  const attendu = [
+    ['faible', 'faible', 'moyen', 'élevé'],
+    ['faible', 'moyen', 'moyen', 'élevé'],
+    ['moyen', 'moyen', 'élevé', 'critique'],
+    ['élevé', 'élevé', 'critique', 'critique'],
+  ];
+  for (let p = 1; p <= 4; p += 1) {
+    for (let i = 1; i <= 4; i += 1) {
+      assert.equal(
+        RiskModel.calculerNiveau(p, i),
+        attendu[p - 1][i - 1],
+        `case (probabilité=${p}, impact=${i})`,
+      );
+    }
+  }
+});
+
+test('règle minimale : un impact « critique » (4) ne peut jamais donner « faible »', () => {
+  for (let p = 1; p <= 4; p += 1) {
+    const niveau = RiskModel.calculerNiveau(p, 4);
+    assert.notEqual(niveau, 'faible', `impact 4, proba ${p}`);
+    assert.ok(['moyen', 'élevé', 'critique'].includes(niveau));
+  }
+});
+
+test('règle minimale : « critique » exige une probabilité d\'au moins « probable » (3)', () => {
+  for (let p = 1; p <= 4; p += 1) {
+    for (let i = 1; i <= 4; i += 1) {
+      if (RiskModel.calculerNiveau(p, i) === 'critique') {
+        assert.ok(p >= 3, `case (${p},${i}) critique avec proba < 3`);
+      }
+    }
+  }
+});
+
 test('la table MATRICE_NIVEAUX est bien 4×4 et ne contient que des niveaux valides', () => {
   assert.equal(RiskModel.MATRICE_NIVEAUX.length, 4);
   RiskModel.MATRICE_NIVEAUX.forEach((ligne) => {
