@@ -82,6 +82,26 @@
     return MATRICE_NIVEAUX[probabilite - 1][impact - 1];
   }
 
+  /*
+   * Compte les risques par cellule de la matrice 4×4.
+   * Retourne un tableau 4×4 : [probabilité-1][impact-1] = nombre de risques.
+   * La somme de toutes les cellules est toujours égale à risques.length.
+   */
+  function compterParCellule(risques) {
+    const comptes = [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ];
+    risques.forEach((r) => {
+      if (estEntierDans(r.probabilite, 1, 4) && estEntierDans(r.impact, 1, 4)) {
+        comptes[r.probabilite - 1][r.impact - 1] += 1;
+      }
+    });
+    return comptes;
+  }
+
   function genererId() {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
       return crypto.randomUUID();
@@ -158,6 +178,7 @@
     libelleImpact,
     calculerScore,
     calculerNiveau,
+    compterParCellule,
     normaliserRisque,
     creerRisque,
     genererId,
