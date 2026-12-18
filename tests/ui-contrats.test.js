@@ -38,3 +38,16 @@ test('légende et encadré "Comment lire la matrice" présents', () => {
   assert.ok(indexHtml.includes('id="legende"'));
   assert.ok(indexHtml.includes('Comment lire la matrice'));
 });
+
+test('hors ligne : aucune police/CDN externe, cibles tactiles >= 44 px, grille lisible à 768 px', () => {
+  assert.ok(!/fonts\.googleapis|cdn\.|unpkg|jsdelivr/.test(indexHtml), 'ressource externe détectée');
+  assert.ok(/min-width:\s*9[6-9]px|min-width:\s*[1-9][0-9]{2,}px/.test(indexHtml) || /min-height:\s*6[4-9]px/.test(indexHtml), 'cible tactile < 44 px ?');
+  assert.ok(indexHtml.includes('min-height: 64px'), 'cellule < 44 px de haut');
+  assert.ok(indexHtml.includes('@media (max-width: 768px)'), 'pas de mise en page 768 px');
+});
+
+test('RECETTE_IPAD.md existe avec des cases résultat vides (rien de pré-coché)', () => {
+  const recette = fs.readFileSync(path.join(racine, 'RECETTE_IPAD.md'), 'utf8');
+  assert.ok(recette.includes('☐ OK ☐ KO'), 'cases à cocher manquantes');
+  assert.ok(!/\[x\]|☑/.test(recette), 'case pré-cochée : la recette ne doit rien déclarer comme fait');
+});
