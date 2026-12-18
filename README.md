@@ -22,10 +22,15 @@ en statique (voir ci-dessous).
 - **Modifier** : bouton « Modifier » sur une ligne (le formulaire se pré-remplit ; « Annuler la
   modification » restaure un formulaire vierge).
 - **Supprimer** : bouton « Supprimer », avec boîte de confirmation.
-- **Filtrer** : par niveau, statut, traitement, ou en cliquant sur une case de la matrice.
+- **Filtrer** : par niveau, statut, traitement, par recherche textuelle (intitulé, description,
+  actif, menace, vulnérabilité, responsable), ou en cliquant sur une case de la matrice.
   Les filtres se combinent (ET logique). « Réinitialiser » efface tout.
-- **Trier** : par date, intitulé, score, niveau ou échéance.
-- **Exporter** : CSV (point-virgule, UTF-8 avec BOM pour Excel) ou JSON de l'ensemble du registre.
+- **Trier** : par date, intitulé, score, niveau ou échéance (les risques sans échéance restent
+  toujours en dernier).
+- **Exporter** : CSV (point-virgule, UTF-8 avec BOM pour Excel) ou JSON — de l'ensemble du
+  registre, ou uniquement de la vue filtrée (case à cocher).
+- **Importer** : un fichier JSON précédemment exporté (fusion par identifiant, les doublons
+  d'identifiant remplacent l'ancien risque). Un avertissement est affiché si l'intitulé existe déjà.
 
 ## Modèle de données (un risque)
 
@@ -84,7 +89,8 @@ Aucun backend n'étant nécessaire, GitHub Pages sert simplement les fichiers st
 ## Limites connues
 
 - Les données vivent dans le `localStorage` du navigateur : vider les données du site ou changer
-  de navigateur/appareil ne transfère pas le registre (utiliser l'export JSON pour migrer).
+  de navigateur/appareil ne transfère pas le registre (utiliser l'export JSON pour migrer, puis
+  l'import). En cas de quota dépassé, un message invite à exporter.
 - Aucune authentification : ne pas y stocker de données sensibles partagées.
 - La vérification sur Safari iPad / Chrome / Safari Mac a été faite par revue de code et tests
   automatisés de la logique ; aucun test manuel sur matériel Apple n'a été réalisé dans
