@@ -268,6 +268,7 @@
 </dialog>
 
 <script src="js/risk-model.js"></script>
+<script src="js/export-csv.js"></script>
 <script>
 (function () {
   'use strict';
@@ -595,28 +596,7 @@
     etatTri = e.target.value;
     afficher();
   });
-  var COLONNES_EXPORT = [
-    ['id', 'ID'], ['intitule', 'Intitulé'], ['description', 'Description'],
-    ['actif', 'Actif concerné'], ['menace', 'Menace'], ['vulnerabilite', 'Vulnérabilité'],
-    ['probabilite', 'Probabilité'], ['probabiliteLibelle', 'Probabilité (libellé)'],
-    ['impact', 'Impact'], ['impactLibelle', 'Impact (libellé)'],
-    ['score', 'Score'], ['niveau', 'Niveau'],
-    ['traitement', 'Traitement'], ['responsable', 'Responsable'], ['echeance', 'Échéance'],
-    ['statut', 'Statut'], ['dateCreation', 'Date de création'], ['dateModification', 'Date de modification'],
-  ];
-
-  function citationCsv(valeur) {
-    var texte = String(valeur == null ? '' : valeur);
-    return '"' + texte.replace(/"/g, '""') + '"';
-  }
-
-  function genererCsv(risques) {
-    var lignes = [COLONNES_EXPORT.map(function (c) { return citationCsv(c[1]); }).join(';')];
-    risques.forEach(function (r) {
-      lignes.push(COLONNES_EXPORT.map(function (c) { return citationCsv(r[c[0]]); }).join(';'));
-    });
-    return '﻿' + lignes.join('\r\n') + '\r\n';
-  }
+  var genererCsv = window.RiskExport.genererCsv;
 
   function telecharger(nomFichier, contenu, typeMime) {
     var blob = new Blob([contenu], { type: typeMime });
