@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registre des risques cyber</title>
+<style>
+  :root {
+    --fond: #f4f6f8;
+    --carte: #ffffff;
+    --texte: #1c2733;
+    --gris: #5b6b7a;
+    --bordure: #d8dee5;
+    --accent: #1f6feb;
+    --danger: #c0392b;
+    --faible: #2ecc71;
+    --moyen: #f1c40f;
+    --eleve: #e67e22;
+    --critique: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--carte);
+    border-bottom: 1px solid var(--bordure);
+    padding: 1rem 1.5rem;
+  }
+  header h1 { margin: 0 0 .35rem 0; font-size: 1.35rem; }
+  .avertissement {
+    background: #fff8e1;
+    border: 1px solid #f0d878;
+    border-radius: 6px;
+    padding: .6rem .9rem;
+    font-size: .85rem;
+    color: #6b5a1e;
+    margin: 0 0 1rem 0;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+  .carte {
+    background: var(--carte);
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .carte h2 { margin-top: 0; font-size: 1.1rem; }
+  form .ligne { display: flex; flex-wrap: wrap; gap: .75rem; }
+  form .champ { flex: 1 1 220px; display: flex; flex-direction: column; margin-bottom: .75rem; }
+  form .champ label { font-size: .82rem; font-weight: 600; margin-bottom: .25rem; color: var(--gris); }
+  input, select, textarea {
+    font: inherit;
+    padding: .45rem .6rem;
+    border: 1px solid var(--bordure);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--texte);
+    width: 100%;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .actions-form { display: flex; gap: .5rem; margin-top: .5rem; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid var(--bordure);
+    background: #fff;
+    padding: .45rem .9rem;
+  }
+  button.primaire { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--danger); border-color: var(--danger); background: #fff; }
+  button:hover { filter: brightness(.96); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--bordure); vertical-align: top; }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--gris); }
+  .badge {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .badge.faible { background: var(--faible); }
+  .badge.moyen { background: var(--moyen); color: #4a3c00; }
+  .badge.élevé, .badge.eleve { background: var(--eleve); }
+  .badge.critique { background: var(--critique); }
+  .ligne-actions button { margin-right: .35rem; padding: .25rem .6rem; font-size: .82rem; }
+  .vide { color: var(--gris); font-style: italic; padding: .75rem 0; }
+  dialog {
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    max-width: 420px;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  .meta { font-size: .78rem; color: var(--gris); }
+  @media (max-width: 640px) {
+    main { padding: .75rem .75rem 2rem; }
+    table, thead, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { border: 1px solid var(--bordure); border-radius: 8px; margin-bottom: .75rem; padding: .5rem; }
+    td { border: none; padding: .25rem .5rem; }
+    td::before { content: attr(data-titre) " : "; font-weight: 600; color: var(--gris); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Registre des risques cyber</h1>
+  <p class="avertissement">
+    ⚠️ Cet outil est un simple support de suivi. Il ne constitue <strong>pas</strong> une analyse de risques formelle
+    (type EBIOS Risk Manager ou ISO/IEC 27005). Les données restent dans votre navigateur (localStorage) et ne sont jamais envoyées à un serveur.
+  </p>
+</header>
+<main>
+  <section class="carte" aria-labelledby="titre-form">
+    <h2 id="titre-form">Ajouter / modifier un risque</h2>
+    <form id="form-risque" novalidate>
+      <input type="hidden" id="f-id">
+      <div class="ligne">
+        <div class="champ" style="flex: 2 1 320px;">
+          <label for="f-intitule">Intitulé *</label>
+          <input id="f-intitule" required maxlength="200" placeholder="Ex. : Fuite de données clients">
+        </div>
+        <div class="champ">
+          <label for="f-statut">Statut</label>
+          <select id="f-statut"></select>
+        </div>
+      </div>
+      <div class="champ">
+        <label for="f-description">Description</label>
+        <textarea id="f-description" maxlength="2000" placeholder="Scénario de risque, contexte…"></textarea>
+      </div>
+      <div class="ligne">
+        <div class="champ">
+          <label for="f-actif">Actif concerné</label>
+          <input id="f-actif" maxlength="200" placeholder="Ex. : CRM, postes de travail…">
+        </div>
+        <div class="champ">
+          <label for="f-menace">Menace</label>
+          <input id="f-menace" maxlength="200" placeholder="Ex. : Phishing ciblé">
+        </div>
+        <div class="champ">
+          <label for="f-vulnerabilite">Vulnérabilité</label>
+          <input id="f-vulnerabilite" maxlength="200" placeholder="Ex. : MFA absent">
+        </div>
+      </div>
+      <div class="ligne">
+        <div class="champ">
+          <label for="f-probabilite">Probabilité</label>
+          <select id="f-probabilite"></select>
+        </div>
+        <div class="champ">
+          <label for="f-impact">Impact</label>
+          <select id="f-impact"></select>
+        </div>
+        <div class="champ">
+          <label for="f-traitement">Traitement</label>
+          <select id="f-traitement"></select>
+        </div>
+      </div>
+      <div class="ligne">
+        <div class="champ">
+          <label for="f-responsable">Responsable</label>
+          <input id="f-responsable" maxlength="120" placeholder="Ex. : RSSI">
+        </div>
+        <div class="champ">
+          <label for="f-echeance">Échéance</label>
+          <input id="f-echeance" type="date">
+        </div>
+        <div class="champ">
+          <label>Score / niveau (calculés)</label>
+          <div id="apercu-score" class="meta">—</div>
+        </div>
+      </div>
+      <div class="actions-form">
+        <button type="submit" class="primaire" id="btn-enregistrer">Enregistrer</button>
+        <button type="button" id="btn-annuler" hidden>Annuler la modification</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-liste">
+    <h2 id="titre-liste">Risques enregistrés <span id="compteur" class="meta"></span></h2>
+    <div id="liste-risques"></div>
+  </section>
+</main>
+
+<dialog id="dialogue-confirmation">
+  <p id="texte-confirmation">Supprimer ce risque ? Cette action est irréversible.</p>
+  <div class="actions-form">
+    <button id="btn-confirmer-suppression" class="danger">Supprimer</button>
+    <button id="btn-annuler-suppression">Annuler</button>
+  </div>
+</dialog>
+
+<script src="js/risk-model.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CLE_STOCKAGE = 'cyber-risk-register.v1';
+  var M = window.RiskModel;
+
+  var form = document.getElementById('form-risque');
+  var liste = document.getElementById('liste-risques');
+  var compteur = document.getElementById('compteur');
+  var apercuScore = document.getElementById('apercu-score');
+  var btnAnnuler = document.getElementById('btn-annuler');
+  var dialogue = document.getElementById('dialogue-confirmation');
+  var btnConfirmerSuppression = document.getElementById('btn-confirmer-suppression');
+  var btnAnnulerSuppression = document.getElementById('btn-annuler-suppression');
+  var idEnAttenteDeSuppression = null;
+
+  function remplirSelect(select, options, libelleVide) {
+    select.innerHTML = '';
+    if (libelleVide) {
+      var o = document.createElement('option');
+      o.value = '';
+      o.textContent = libelleVide;
+      select.appendChild(o);
+    }
+    options.forEach(function (opt) {
+      var o = document.createElement('option');
+      o.value = opt.valeur !== undefined ? opt.valeur : opt;
+      o.textContent = opt.libelle !== undefined ? opt.libelle + ' (' + opt.valeur + ')' : opt;
+      select.appendChild(o);
+    });
+  }
+
+  remplirSelect(document.getElementById('f-probabilite'), M.PROBABILITES);
+  remplirSelect(document.getElementById('f-impact'), M.IMPACTS);
+  remplirSelect(document.getElementById('f-traitement'), M.TRAITEMENTS.map(function (t) {
+    return { valeur: t, libelle: t.charAt(0).toUpperCase() + t.slice(1) };
+  }));
+  remplirSelect(document.getElementById('f-statut'), M.STATUTS.map(function (s) {
+    return { valeur: s, libelle: s.charAt(0).toUpperCase() + s.slice(1) };
+  }));
+
+  function lireStockage() {
+    try {
+      var brut = localStorage.getItem(CLE_STOCKAGE);
+      if (!brut) return [];
+      var donnees = JSON.parse(brut);
+      return Array.isArray(donnees) ? donnees : [];
+    } catch (e) {
+      console.warn('Stockage illisible, registre réinitialisé.', e);
+      return [];
+    }
+  }
+
+  function ecrireStockage(risques) {
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(risques));
+  }
+
+  function risques() { return lireStockage(); }
+
+  function sauvegarder(risque) {
+    var tous = risques();
+    var index = tous.findIndex(function (r) { return r.id === risque.id; });
+    if (index >= 0) {
+      risque.dateCreation = tous[index].dateCreation;
+      tous[index] = risque;
+    } else {
+      tous.push(risque);
+    }
+    ecrireStockage(tous);
+    afficher();
+  }
+
+  function supprimer(id) {
+    ecrireStockage(risques().filter(function (r) { return r.id !== id; }));
+    afficher();
+  }
+
+  function classeNiveau(niveau) {
+    return 'badge ' + (niveau === 'élevé' ? 'eleve' : niveau);
+  }
+
+  function afficher() {
+    var tous = risques();
+    compteur.textContent = '(' + tous.length + ')';
+    if (tous.length === 0) {
+      liste.innerHTML = '<p class="vide">Aucun risque enregistré pour le moment.</p>';
+      return;
+    }
+    var html = '<table><thead><tr>' +
+      '<th>Intitulé</th><th>Probabilité</th><th>Impact</th><th>Score</th><th>Niveau</th>' +
+      '<th>Traitement</th><th>Statut</th><th>Responsable</th><th>Échéance</th><th>Actions</th>' +
+      '</tr></thead><tbody>';
+    tous.forEach(function (r) {
+      html += '<tr>' +
+        '<td data-titre="Intitulé"><strong>' + echaper(r.intitule) + '</strong>' +
+          (r.description ? '<br><span class="meta">' + echaper(r.description) + '</span>' : '') +
+          (r.actif || r.menace || r.vulnerabilite ? '<br><span class="meta">' +
+            [r.actif && 'Actif : ' + r.actif, r.menace && 'Menace : ' + r.menace, r.vulnerabilite && 'Vulnérabilité : ' + r.vulnerabilite]
+              .filter(Boolean).map(echaper).join(' · ') + '</span>' : '') +
+        '</td>' +
+        '<td data-titre="Probabilité">' + echaper(r.probabiliteLibelle) + ' (' + r.probabilite + ')</td>' +
+        '<td data-titre="Impact">' + echaper(r.impactLibelle) + ' (' + r.impact + ')</td>' +
+        '<td data-titre="Score">' + r.score + '</td>' +
+        '<td data-titre="Niveau"><span class="' + classeNiveau(r.niveau) + '">' + echaper(r.niveau) + '</span></td>' +
+        '<td data-titre="Traitement">' + echaper(r.traitement) + '</td>' +
+        '<td data-titre="Statut">' + echaper(r.statut) + '</td>' +
+        '<td data-titre="Responsable">' + echaper(r.responsable || '—') + '</td>' +
+        '<td data-titre="Échéance">' + echaper(r.echeance || '—') + '</td>' +
+        '<td data-titre="Actions" class="ligne-actions">' +
+          '<button type="button" data-action="modifier" data-id="' + r.id + '">Modifier</button>' +
+          '<button type="button" class="danger" data-action="supprimer" data-id="' + r.id + '">Supprimer</button>' +
+        '</td>' +
+      '</tr>';
+    });
+    liste.innerHTML = html + '</tbody></table>';
+  }
+
+  function echaper(texte) {
+    return String(texte == null ? '' : texte)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function lireFormulaire() {
+    return M.normaliserRisque({
+      id: document.getElementById('f-id').value,
+      intitule: document.getElementById('f-intitule').value,
+      description: document.getElementById('f-description').value,
+      actif: document.getElementById('f-actif').value,
+      menace: document.getElementById('f-menace').value,
+      vulnerabilite: document.getElementById('f-vulnerabilite').value,
+      probabilite: Number(document.getElementById('f-probabilite').value),
+      impact: Number(document.getElementById('f-impact').value),
+      traitement: document.getElementById('f-traitement').value,
+      responsable: document.getElementById('f-responsable').value,
+      echeance: document.getElementById('f-echeance').value,
+      statut: document.getElementById('f-statut').value,
+    });
+  }
+
+  function remplirFormulaire(r) {
+    document.getElementById('f-id').value = r.id;
+    document.getElementById('f-intitule').value = r.intitule;
+    document.getElementById('f-description').value = r.description || '';
+    document.getElementById('f-actif').value = r.actif || '';
+    document.getElementById('f-menace').value = r.menace || '';
+    document.getElementById('f-vulnerabilite').value = r.vulnerabilite || '';
+    document.getElementById('f-probabilite').value = String(r.probabilite);
+    document.getElementById('f-impact').value = String(r.impact);
+    document.getElementById('f-traitement').value = r.traitement;
+    document.getElementById('f-responsable').value = r.responsable || '';
+    document.getElementById('f-echeance').value = r.echeance || '';
+    document.getElementById('f-statut').value = r.statut;
+    btnAnnuler.hidden = true;
+    mettreAJourApercu();
+    document.getElementById('f-intitule').focus();
+  }
+
+  function reinitialiserFormulaire() {
+    form.reset();
+    document.getElementById('f-id').value = '';
+    btnAnnuler.hidden = true;
+    mettreAJourApercu();
+  }
+
+  function mettreAJourApercu() {
+    var p = Number(document.getElementById('f-probabilite').value);
+    var i = Number(document.getElementById('f-impact').value);
+    if (M.estEntierDans(p, 1, 4) && M.estEntierDans(i, 1, 4)) {
+      var score = M.calculerScore(p, i);
+      var niveau = M.calculerNiveau(score);
+      apercuScore.innerHTML = score + ' — <span class="' + classeNiveau(niveau) + '">' + niveau + '</span>';
+    } else {
+      apercuScore.textContent = '—';
+    }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    try {
+      sauvegarder(lireFormulaire());
+      reinitialiserFormulaire();
+    } catch (err) {
+      alert('Impossible d\'enregistrer : ' + err.message);
+    }
+  });
+
+  form.addEventListener('input', mettreAJourApercu);
+  form.addEventListener('change', mettreAJourApercu);
+
+  btnAnnuler.addEventListener('click', reinitialiserFormulaire);
+
+  liste.addEventListener('click', function (e) {
+    var bouton = e.target.closest('button[data-action]');
+    if (!bouton) return;
+    var id = bouton.getAttribute('data-id');
+    if (bouton.getAttribute('data-action') === 'modifier') {
+      var r = risques().find(function (x) { return x.id === id; });
+      if (r) remplirFormulaire(r);
+    } else if (bouton.getAttribute('data-action') === 'supprimer') {
+      idEnAttenteDeSuppression = id;
+      if (typeof dialogue.showModal === 'function') {
+        dialogue.showModal();
+      } else {
+        if (window.confirm('Supprimer ce risque ? Cette action est irréversible.')) {
+          supprimer(id);
+        }
+      }
+    }
+  });
+
+  btnConfirmerSuppression.addEventListener('click', function () {
+    if (idEnAttenteDeSuppression) {
+      supprimer(idEnAttenteDeSuppression);
+      idEnAttenteDeSuppression = null;
+    }
+    dialogue.close();
+  });
+
+  btnAnnulerSuppression.addEventListener('click', function () {
+    idEnAttenteDeSuppression = null;
+    dialogue.close();
+  });
+
+  document.getElementById('f-probabilite').value = '2';
+  document.getElementById('f-impact').value = '2';
+  document.getElementById('f-traitement').value = 'réduire';
+  document.getElementById('f-statut').value = 'ouvert';
+  mettreAJourApercu();
+  afficher();
+})();
+</script>
+</body>
+</html>
