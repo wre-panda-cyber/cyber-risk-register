@@ -36,6 +36,19 @@
   const NIVEAUX = ['faible', 'moyen', 'élevé', 'critique'];
 
   /*
+   * Style de chaque niveau pour la matrice visuelle :
+   * - libelle : texte affiché dans la case (lisible en noir et blanc)
+   * - motif : symbole distinct par niveau (aucun / une barre / deux barres / croix)
+   * - couleurFond / couleurTexte : couple vérifié WCAG AA (contraste >= 4,5:1, testé)
+   */
+  const NIVEAUX_STYLE = {
+    'faible': { libelle: 'faible', motif: '', couleurFond: '#E8F5E9', couleurTexte: '#1B5E20' },
+    'moyen': { libelle: 'moyen', motif: '▮', couleurFond: '#FFF3CD', couleurTexte: '#7A5C00' },
+    'élevé': { libelle: 'élevé', motif: '▮▮', couleurFond: '#FDE2D0', couleurTexte: '#A63D00' },
+    'critique': { libelle: 'critique', motif: '✕', couleurFond: '#FADBD8', couleurTexte: '#922B21' },
+  };
+
+  /*
    * Table explicite 4×4 : niveau = MATRICE_NIVEAUX[probabilité - 1][impact - 1].
    * Lignes = probabilité (1 rare → 4 quasi certain), colonnes = impact (1 négligeable → 4 critique).
    * Justification case par case dans MATRICE.md. Le score numérique (produit) reste affiché
@@ -140,8 +153,10 @@
       throw new Error('Le statut doit être : ' + STATUTS.join(', ') + '.');
     }
 
+    const id = texte(brut.id) || genererId();
     return {
-      id: texte(brut.id) || genererId(),
+      id,
+      idCourt: id.slice(0, 6),
       intitule,
       description: texte(brut.description),
       actif: texte(brut.actif),
@@ -172,6 +187,7 @@
     TRAITEMENTS,
     STATUTS,
     NIVEAUX,
+    NIVEAUX_STYLE,
     MATRICE_NIVEAUX,
     estEntierDans,
     libelleProbabilite,
