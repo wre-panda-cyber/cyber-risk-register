@@ -97,22 +97,25 @@
   .heatmap caption { caption-side: top; font-size: .85rem; color: var(--gris); padding-bottom: .4rem; text-align: left; }
   .heatmap th { border: none; font-size: .75rem; color: var(--gris); padding: .25rem .5rem; }
   .heatmap td.cellule {
-    width: 86px; height: 56px;
+    min-width: 96px; min-height: 64px; /* cible tactile >= 44 px */
     text-align: center;
     border: 2px solid transparent;
     border-radius: 8px;
-    color: #fff;
     font-weight: 700;
     cursor: pointer;
     vertical-align: middle;
+    padding: .35rem;
   }
   .heatmap td.cellule .petit { display: block; font-size: .7rem; font-weight: 400; }
+  .heatmap td.cellule .motif { font-size: 1rem; letter-spacing: .1em; }
+  .heatmap td.cellule .ids-courts { display: block; font-size: .62rem; font-weight: 400; word-break: break-all; }
   .heatmap td.cellule.selectionnee { border-color: #1c2733; }
-  .heatmap td.cellule:hover { filter: brightness(1.08); }
-  .heatmap td.cellule.faible { background: var(--faible); }
-  .heatmap td.cellule.moyen { background: var(--moyen); color: #4a3c00; }
-  .heatmap td.cellule.eleve { background: var(--eleve); }
-  .heatmap td.cellule.critique { background: var(--critique); }
+  .heatmap td.cellule:hover { filter: brightness(.97); }
+  .heatmap td.cellule:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .heatmap td.cellule { min-width: 72px; min-height: 60px; }
+    .heatmap th { font-size: .62rem; padding: .15rem .25rem; }
+  }
   dialog {
     border: 1px solid var(--bordure);
     border-radius: 8px;
@@ -433,11 +436,19 @@
       M.PROBABILITES.forEach(function (p) {
         var compte = comptes[p.valeur - 1][impact - 1];
         var niveau = M.calculerNiveau(p.valeur, impact);
+        var style = M.NIVEAUX_STYLE[niveau];
+        var idsCourts = filtres.filter(function (r) {
+          return r.probabilite === p.valeur && r.impact === impact;
+        }).map(function (r) { return r.idCourt || r.id.slice(0, 6); }).join(' ');
         var sel = etatFiltres.cellule && etatFiltres.cellule.probabilite === p.valeur && etatFiltres.cellule.impact === impact;
-        html += '<td class="cellule ' + (niveau === 'élevé' ? 'eleve' : niveau) + (sel ? ' selectionnee' : '') +
-          '" data-probabilite="' + p.valeur + '" data-impact="' + impact + '" role="button" tabindex="0"' +
-          ' title="' + compte + ' risque(s) — ' + echaper(M.libelleProbabilite(p.valeur)) + ' / ' + echaper(M.libelleImpact(impact)) + '">' +
-          compte + '<span class="petit">' + echaper(niveau) + '</span></td>';
+        html += '<td class="cellule' + (sel ? ' selectionnee' : '') +
+          '" style="background:' + style.couleurFond + ';color:' + style.couleurTexte + ';"' +
+          ' data-probabilite="' + p.valeur + '" data-impact="' + impact + '" role="button" tabindex="0"' +
+          ' title="' + compte + ' risque(s) — ' + echaper(M.libelleProbabilite(p.valeur)) + ' / ' + echaper(M.libelleImpact(impact)) + ' — niveau ' + echaper(style.libelle) + '">' +
+          '<span class="motif">' + (style.motif || '·') + '</span> ' + compte +
+          '<span class="petit">' + echaper(style.libelle) + '</span>' +
+          (idsCourts ? '<span class="ids-courts">' + echaper(idsCourts) + '</span>' : '') +
+          '</td>';
       });
       html += '</tr>';
     });
