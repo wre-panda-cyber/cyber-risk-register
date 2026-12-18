@@ -46,6 +46,12 @@ test('hors ligne : aucune police/CDN externe, cibles tactiles >= 44 px, grille l
   assert.ok(indexHtml.includes('@media (max-width: 768px)'), 'pas de mise en page 768 px');
 });
 
+test('libellés de menus propres : aucun "Libellé (valeur)" technique dans les options', () => {
+  assert.ok(!/opt\.libelle \+ ' \('/.test(indexHtml), 'un menu affiche encore la valeur entre parenthèses');
+  const js = fs.readdirSync(path.join(racine, 'js')).map((f) => fs.readFileSync(path.join(racine, 'js', f), 'utf8')).join('\n');
+  assert.ok(!/libelle \+ ' \('/.test(js), 'js/ affiche encore la valeur entre parenthèses');
+});
+
 test('orientation unique de la matrice : lignes = probabilité, colonnes = impact, un seul générateur', () => {
   assert.ok(!/Impact \(ligne\)/.test(indexHtml), '"Impact (ligne)" subsiste');
   assert.ok(!/Probabilité \(colonne\)/.test(indexHtml), '"Probabilité (colonne)" subsiste');
