@@ -83,3 +83,9 @@ test('écran Diagnostic présent avec bouton copier', () => {
   assert.ok(indexHtml.includes('id="btn-copier-diagnostic"'));
   assert.ok(indexHtml.includes('navigator.userAgent'));
 });
+
+test('avertissement de sauvegarde visible près des boutons d\'export', () => {
+  const i = indexHtml.indexOf('btn-export-csv');
+  const j = indexHtml.indexOf('Les données sont dans ce navigateur uniquement');
+  assert.ok(j > i && j - i < 1200, 'avertissement de sauvegarde absent près des exports');
+});
