@@ -215,9 +215,14 @@
 
   <section class="carte" aria-labelledby="titre-liste">
     <h2 id="titre-liste">Risques enregistrés <span id="compteur" class="meta"></span></h2>
-    <div style="display:flex; gap:.5rem; margin-bottom:.9rem;">
+    <div style="display:flex; gap:.5rem; margin-bottom:.9rem; flex-wrap:wrap; align-items:center;">
       <button type="button" id="btn-export-csv">Exporter en CSV</button>
       <button type="button" id="btn-export-json">Exporter en JSON</button>
+      <button type="button" id="btn-import-json">Importer un JSON</button>
+      <input type="file" id="fichier-import" accept="application/json,.json" hidden>
+      <label style="font-size:.85rem; color:var(--gris); display:flex; align-items:center; gap:.3rem;">
+        <input type="checkbox" id="export-filtres" style="width:auto;"> exporter uniquement la vue filtrée
+      </label>
     </div>
     <div class="barre-filtres" style="display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:.9rem; align-items:flex-end;">
       <div class="champ" style="margin-bottom:0;">
@@ -231,6 +236,10 @@
       <div class="champ" style="margin-bottom:0;">
         <label for="filtre-traitement">Traitement</label>
         <select id="filtre-traitement"></select>
+      </div>
+      <div class="champ" style="margin-bottom:0; flex: 1 1 200px;">
+        <label for="filtre-texte">Recherche</label>
+        <input id="filtre-texte" type="search" placeholder="Intitulé, menace, responsable…">
       </div>
       <div class="champ" style="margin-bottom:0;">
         <label for="tri">Trier par</label>
@@ -276,7 +285,7 @@
   var btnAnnulerSuppression = document.getElementById('btn-annuler-suppression');
   var idEnAttenteDeSuppression = null;
 
-  var etatFiltres = { niveau: '', statut: '', traitement: '', cellule: null };
+  var etatFiltres = { niveau: '', statut: '', traitement: '', cellule: null, texte: '' };
   var etatTri = 'dateCreation-desc';
   var ORDRE_NIVEAUX = { critique: 0, 'élevé': 1, moyen: 2, faible: 3 };
 
@@ -323,6 +332,11 @@
       if (etatFiltres.cellule) {
         if (r.probabilite !== etatFiltres.cellule.probabilite || r.impact !== etatFiltres.cellule.impact) return false;
       }
+      if (etatFiltres.texte) {
+        var haystack = [r.intitule, r.description, r.actif, r.menace, r.vulnerabilite, r.responsable]
+          .join(' ').toLowerCase();
+        if (haystack.indexOf(etatFiltres.texte) === -1) return false;
+      }
       return true;
     });
   }
@@ -339,6 +353,12 @@
         if (va < vb) return -1;
         if (va > vb) return 1;
         return 0;
+      } else if (champ === 'echeance') {
+        // les risques sans échéance restent toujours en dernier
+        if (!a.echeance && !b.echeance) return 0;
+        if (!a.echeance) return 1;
+        if (!b.echeance) return -1;
+        va = a.echeance; vb = b.echeance;
       } else if (champ === 'score') {
         va = a.score; vb = b.score;
       } else {
@@ -365,7 +385,12 @@
   }
 
   function ecrireStockage(risques) {
-    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(risques));
+    try {
+      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(risques));
+    } catch (e) {
+      alert('Écriture impossible dans le stockage local (quota dépassé ou navigation privée). Exportez le registre en JSON pour sauvegarder vos données.');
+      throw e;
+    }
   }
 
   function risques() { return lireStockage(); }
@@ -498,7 +523,7 @@
     document.getElementById('f-responsable').value = r.responsable || '';
     document.getElementById('f-echeance').value = r.echeance || '';
     document.getElementById('f-statut').value = r.statut;
-    btnAnnuler.hidden = true;
+    btnAnnuler.hidden = false;
     mettreAJourApercu();
     document.getElementById('f-intitule').focus();
   }
@@ -524,11 +549,24 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    var risque;
     try {
-      sauvegarder(lireFormulaire());
-      reinitialiserFormulaire();
+      risque = lireFormulaire();
     } catch (err) {
       alert('Impossible d\'enregistrer : ' + err.message);
+      return;
+    }
+    var doublon = risques().some(function (r) {
+      return r.id !== risque.id && r.intitule.toLowerCase() === risque.intitule.toLowerCase();
+    });
+    if (doublon && !window.confirm('Un risque avec cet intitulé existe déjà. L\'enregistrer quand même ?')) {
+      return;
+    }
+    try {
+      sauvegarder(risque);
+      reinitialiserFormulaire();
+    } catch (err) {
+      // erreur de stockage déjà signalée dans ecrireStockage
     }
   });
 
@@ -537,6 +575,10 @@
 
   btnAnnuler.addEventListener('click', reinitialiserFormulaire);
 
+  document.getElementById('filtre-texte').addEventListener('input', function (e) {
+    etatFiltres.texte = e.target.value.trim().toLowerCase();
+    afficher();
+  });
   document.getElementById('filtre-niveau').addEventListener('change', function (e) {
     etatFiltres.niveau = e.target.value;
     afficher();
@@ -592,21 +634,62 @@
     return new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   }
 
-  document.getElementById('btn-export-csv').addEventListener('click', function () {
+  function risquesAExporter() {
     var tous = risques();
-    if (tous.length === 0) { alert('Aucun risque à exporter.'); return; }
-    telecharger('registre-risques-' + horodatage() + '.csv', genererCsv(tous), 'text/csv;charset=utf-8');
+    return document.getElementById('export-filtres').checked ? appliquerFiltres(tous) : tous;
+  }
+
+  document.getElementById('btn-export-csv').addEventListener('click', function () {
+    var aExporter = risquesAExporter();
+    if (aExporter.length === 0) { alert('Aucun risque à exporter.'); return; }
+    telecharger('registre-risques-' + horodatage() + '.csv', genererCsv(aExporter), 'text/csv;charset=utf-8');
   });
 
   document.getElementById('btn-export-json').addEventListener('click', function () {
-    var tous = risques();
-    if (tous.length === 0) { alert('Aucun risque à exporter.'); return; }
-    var contenu = JSON.stringify({ exporteLe: new Date().toISOString(), nombre: tous.length, risques: tous }, null, 2);
+    var aExporter = risquesAExporter();
+    if (aExporter.length === 0) { alert('Aucun risque à exporter.'); return; }
+    var contenu = JSON.stringify({ exporteLe: new Date().toISOString(), nombre: aExporter.length, risques: aExporter }, null, 2);
     telecharger('registre-risques-' + horodatage() + '.json', contenu, 'application/json;charset=utf-8');
   });
 
-  document.getElementById('heatmap').addEventListener('click', function (e) {
-    var cellule = e.target.closest('td.cellule');
+  document.getElementById('btn-import-json').addEventListener('click', function () {
+    document.getElementById('fichier-import').click();
+  });
+
+  document.getElementById('fichier-import').addEventListener('change', function (e) {
+    var fichier = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!fichier) return;
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      var importes;
+      try {
+        var parse = JSON.parse(String(lecteur.result));
+        var liste = Array.isArray(parse) ? parse : parse.risques;
+        if (!Array.isArray(liste)) throw new Error('format inattendu');
+        importes = liste.map(function (x) { return M.normaliserRisque(x); });
+      } catch (err) {
+        alert('Import impossible : fichier JSON invalide (' + err.message + ').');
+        return;
+      }
+      var tous = risques();
+      importes.forEach(function (r) {
+        var index = tous.findIndex(function (x) { return x.id === r.id; });
+        if (index >= 0) { r.dateCreation = tous[index].dateCreation; tous[index] = r; }
+        else { tous.push(r); }
+      });
+      try {
+        ecrireStockage(tous);
+      } catch (err) {
+        return;
+      }
+      afficher();
+      alert(importes.length + ' risque(s) importé(s).');
+    };
+    lecteur.readAsText(fichier);
+  });
+
+  function basculerCellule(cellule) {
     if (!cellule) return;
     var p = Number(cellule.getAttribute('data-probabilite'));
     var i = Number(cellule.getAttribute('data-impact'));
@@ -616,11 +699,24 @@
       etatFiltres.cellule = { probabilite: p, impact: i };
     }
     afficher();
+  }
+
+  document.getElementById('heatmap').addEventListener('click', function (e) {
+    basculerCellule(e.target.closest('td.cellule'));
+  });
+
+  document.getElementById('heatmap').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var cellule = e.target.closest('td.cellule');
+    if (!cellule) return;
+    e.preventDefault();
+    basculerCellule(cellule);
   });
 
   document.getElementById('btn-reinitialiser-filtres').addEventListener('click', function () {
-    etatFiltres = { niveau: '', statut: '', traitement: '', cellule: null };
+    etatFiltres = { niveau: '', statut: '', traitement: '', cellule: null, texte: '' };
     etatTri = 'dateCreation-desc';
+    document.getElementById('filtre-texte').value = '';
     document.getElementById('filtre-niveau').value = '';
     document.getElementById('filtre-statut').value = '';
     document.getElementById('filtre-traitement').value = '';
